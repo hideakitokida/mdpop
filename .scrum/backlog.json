@@ -1,6 +1,6 @@
 {
   "product_goal": "tmux popup上でMarkdown/コードファイルをリッチにプレビューするCLI/TUIツールを提供し、ターミナルワークフローを中断せずにドキュメント確認を可能にする",
-  "next_pbi_id": 10,
+  "next_pbi_id": 13,
   "items": [
     {
       "id": 1,
@@ -38,7 +38,7 @@
       "id": 2,
       "title": "Markdownリッチレンダリングエンジン",
       "description": "Glamour統合によるMarkdownのリッチレンダリング機能。見出し装飾、コードブロック、テーブル整形、リンクハイライト、リスト、強調、引用ブロックに対応。",
-      "status": "refined",
+      "status": "done",
       "priority": 2,
       "depends_on_pbi_ids": [
         1
@@ -57,13 +57,16 @@
       "ux_change": "mdpopでMarkdownファイルを開くと、リッチにフォーマットされたドキュメントが表示される。見出し、コード、テーブルなどが色付き・装飾付きで見やすく表示される。",
       "design_doc_paths": [
         ".design/specs/ui/S-032-design-system-style-guide.md"
-      ]
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-001-s2",
+      "reviewer_id": "dev-002-s2"
     },
     {
       "id": 3,
       "title": "コードファイルのシンタックスハイライト",
       "description": "ソースコードファイル（Go, Python, JS, TS, Rust, Shell, YAML, JSON等）のシンタックスハイライト対応。ファイル拡張子による言語自動判定。",
-      "status": "refined",
+      "status": "review",
       "priority": 3,
       "depends_on_pbi_ids": [
         1
@@ -78,13 +81,17 @@
       "ux_change": "mdpopでソースコードファイルを開くと、シンタックスハイライト付きで色分けされたコードが表示される。",
       "design_doc_paths": [
         ".design/specs/ui/S-032-design-system-style-guide.md"
-      ]
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-002-s2",
+      "reviewer_id": "dev-003-s2",
+      "review_doc_path": ".scrum/reviews/pbi-3-review.md"
     },
     {
       "id": 4,
       "title": "tmux popup統合",
       "description": "tmux 3.2+のpopup機能によるオーバーレイ表示。起動・終了の制御、popupサイズ・位置の設定。tmux display-popupコマンドのラッパースクリプト/サブコマンドを提供。",
-      "status": "refined",
+      "status": "done",
       "priority": 4,
       "depends_on_pbi_ids": [
         1
@@ -99,14 +106,19 @@
       ],
       "ux_change": "tmux上でフローティングオーバーレイとしてプレビューが表示される。現在の作業を覆うように表示され、閉じると即座に元に戻る。",
       "design_doc_paths": [
-        ".design/specs/system-wide/S-001-system-architecture.md"
-      ]
+        ".design/specs/system-wide/S-001-system-architecture.md",
+        ".design/specs/docs/D-014-cli-reference.md"
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-003-s2",
+      "reviewer_id": "dev-004-s2",
+      "review_doc_path": ".scrum/reviews/pbi-004-review.md"
     },
     {
       "id": 5,
       "title": "tmuxキーバインド設定",
       "description": "tmuxプラグインまたは設定スクリプトによるキーバインド起動（例: prefix + m）。.tmux.confへの設定追加方法をドキュメント化。",
-      "status": "refined",
+      "status": "done",
       "priority": 5,
       "depends_on_pbi_ids": [
         4
@@ -122,13 +134,17 @@
       "design_doc_paths": [
         ".design/specs/docs/D-014-cli-reference.md",
         ".design/specs/operations/S-061-configuration-management.md"
-      ]
+      ],
+      "sprint_id": "3",
+      "implementer_id": "dev-002-s3",
+      "reviewer_id": "dev-001-s3",
+      "review_doc_path": ".scrum/reviews/pbi-5-review.md"
     },
     {
       "id": 6,
       "title": "クリップボード連携",
       "description": "起動時にシステムクリップボードを確認し、有効なファイルパスがあれば優先的にプレビュー。macOS（pbpaste）/Linux（xclip, xsel, wl-paste）両対応。",
-      "status": "refined",
+      "status": "done",
       "priority": 6,
       "depends_on_pbi_ids": [
         1
@@ -145,13 +161,17 @@
       "ux_change": "ファイルパスをコピーした状態でmdpopを起動すると、自動的にそのファイルがプレビューされる。引数入力が不要になる。",
       "design_doc_paths": [
         ".design/specs/ui/S-034-ux-flow-user-journey.md"
-      ]
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-004-s2",
+      "reviewer_id": "dev-005-s2",
+      "review_doc_path": ".scrum/reviews/pbi-006-review.md"
     },
     {
       "id": 7,
       "title": "fzf的ファイル選択UI",
       "description": "ファイルパス未指定・クリップボード連携でもファイルが特定されなかった場合のインタラクティブなファジーファインダーUI。Bubbleteaコンポーネントとして実装。",
-      "status": "refined",
+      "status": "done",
       "priority": 7,
       "depends_on_pbi_ids": [
         1
@@ -167,14 +187,19 @@
       ],
       "ux_change": "ファイルを指定せずにmdpopを起動すると、fzfライクなファイル選択画面が表示される。文字を打つとリアルタイムで絞り込まれ、選択するとプレビューが表示される。",
       "design_doc_paths": [
-        ".design/specs/ui/S-034-ux-flow-user-journey.md"
-      ]
+        ".design/specs/ui/S-034-ux-flow-user-journey.md",
+        ".design/specs/ui/S-031-ui-component-design.md"
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-005-s2",
+      "reviewer_id": "dev-006-s2",
+      "review_doc_path": ".scrum/reviews/pbi-007-review.md"
     },
     {
       "id": 8,
       "title": "スクロール操作",
       "description": "キーボード操作（j/k, 矢印, Page Up/Down）によるスクロール。スクロールインジケーター（位置バー）表示。Bubbleteaのviewport機能を活用。",
-      "status": "refined",
+      "status": "done",
       "priority": 8,
       "depends_on_pbi_ids": [
         2
@@ -192,13 +217,17 @@
       "ux_change": "長いドキュメントをvimライクなキー操作でスムーズにスクロールできる。画面右端のインジケーターで現在位置が一目でわかる。",
       "design_doc_paths": [
         ".design/specs/ui/S-032-design-system-style-guide.md"
-      ]
+      ],
+      "sprint_id": "3",
+      "implementer_id": "dev-003-s3",
+      "reviewer_id": "dev-002-s3",
+      "review_doc_path": ".scrum/reviews/pbi-8-review.md"
     },
     {
       "id": 9,
       "title": "ビルド・配布パイプライン",
       "description": "GoReleaser設定、macOS/Linux向けクロスコンパイル、GitHub Releasesへの自動リリース。Makefileも整備。",
-      "status": "refined",
+      "status": "done",
       "priority": 9,
       "depends_on_pbi_ids": [
         1
@@ -215,7 +244,72 @@
       "design_doc_paths": [
         ".design/specs/operations/S-061-configuration-management.md",
         ".design/specs/docs/D-014-cli-reference.md"
-      ]
+      ],
+      "sprint_id": "2",
+      "implementer_id": "dev-006-s2",
+      "reviewer_id": "dev-001-s2",
+      "review_doc_path": ".scrum/reviews/pbi-009-review.md"
+    },
+    {
+      "id": 10,
+      "title": "コードファイルのシンタックスハイライト実装 (PBI-3再実装)",
+      "description": "internal/render/code.go の実装。Chromaライブラリによるシンタックスハイライト、DetectFileTypeのコード拡張子対応（.go/.py/.js/.ts/.rs/.sh/.yaml/.json）、行番号表示。PBI-3の受け入れ基準を完全に満たすことを目標とする。",
+      "status": "done",
+      "priority": 10,
+      "depends_on_pbi_ids": [
+        2
+      ],
+      "acceptance_criteria": [
+        ".go, .py, .js, .ts, .rs, .sh, .yaml, .jsonファイルがシンタックスハイライト付きで表示される",
+        "ファイル拡張子に基づいて言語が自動判定される（DetectFileTypeを拡張）",
+        "行番号が表示される",
+        "未知の拡張子のファイルはプレーンテキストとして表示される",
+        "MDファイルとコードファイルを拡張子で自動的に切り替えてレンダリングする",
+        "internal/render/code.go が実装されている",
+        "対応拡張子ごとのテストが存在し全て通過する"
+      ],
+      "ux_change": "mdpopでソースコードファイルを開くと、Chromaによるシンタックスハイライト付きで色分けされたコードが行番号と共に表示される。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-032-design-system-style-guide.md"
+      ],
+      "sprint_id": "3",
+      "implementer_id": "dev-004-s3",
+      "reviewer_id": "dev-003-s3",
+      "review_doc_path": ".scrum/reviews/pbi-10-review.md"
+    },
+    {
+      "id": 11,
+      "title": "不具合: ESCキーでプレビューが終了しない",
+      "description": "プレビュー画面（ModePreview）でESCキーを押しても終了しない不具合。コード上はquit handler に \"esc\" が含まれているが、viewport統合後に動作しなくなっている可能性がある。qキーで終了できることは確認済み。再現手順: mdpop <file> を起動 → ESCを押す → 終了しない。",
+      "status": "done",
+      "priority": 2,
+      "depends_on_pbi_ids": [],
+      "acceptance_criteria": [
+        "プレビュー画面（ModePreview）でESCキーを押すとアプリが終了する",
+        "ファイル選択UI画面（ModeSelector）でESCキーを押すとキャンセルして終了する",
+        "qキーで終了できる既存の動作を維持する",
+        "Ctrl+Cで終了できる既存の動作を維持する",
+        "viewportが有効な状態でもESCキーが正しくキャプチャされる"
+      ],
+      "ux_change": "ESCキーでmdpopを終了できるようになる。ターミナルユーザーの慣習的な操作に合わせた改善。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-031-ui-component-design.md"
+      ],
+      "sprint_id": "3",
+      "implementer_id": "dev-001-s3",
+      "reviewer_id": "dev-004-s3",
+      "review_doc_path": ".scrum/reviews/pbi-11-review.md"
+    },
+    {
+      "id": 12,
+      "title": "プレビュー画面でのマウス選択・テキストコピー対応",
+      "description": "プレビュー画面（ModePreview）でマウスを使ってテキストを選択し、クリップボードにコピーできるようにしたい。現状はBubbletea/TUIのマウスイベント処理がないため、ターミナルのデフォルトマウス選択が機能しない可能性がある。再現手順: mdpop <file> を起動 → マウスでテキストをドラッグ選択 → コピーできない。",
+      "status": "draft",
+      "priority": 5,
+      "depends_on_pbi_ids": [],
+      "acceptance_criteria": [],
+      "ux_change": "プレビュー画面でマウスドラッグによるテキスト選択が可能になり、通常のターミナル操作と同様にクリップボードへコピーできる。",
+      "design_doc_paths": []
     }
   ]
 }

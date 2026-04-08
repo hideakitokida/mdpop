@@ -1,0 +1,56 @@
+# .goreleaser.yml
+# GoReleaser configuration for mdpop
+# Reference: https://goreleaser.com/customization/
+
+version: 2
+
+project_name: mdpop
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: mdpop
+    main: ./cmd/mdpop
+    binary: mdpop
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/hideaki/mdpop/internal/cli.version={{.Version}}
+      - -X github.com/hideaki/mdpop/internal/cli.commit={{.Commit}}
+      - -X github.com/hideaki/mdpop/internal/cli.date={{.Date}}
+
+archives:
+  - id: default
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    format: tar.gz
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: hideaki
+    name: mdpop
+  draft: false
+  prerelease: auto
+  name_template: "{{.ProjectName}} v{{.Version}}"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"

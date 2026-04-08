@@ -8,6 +8,24 @@
       "pbis_total": 1,
       "started_at": "2026-04-07T00:00:00Z",
       "completed_at": "2026-04-08T13:00:00Z"
+    },
+    {
+      "id": "2",
+      "goal": "プレビューエンジンとtmux統合を完成させ、mdpopのコア体験を実現する",
+      "type": "development",
+      "pbis_completed": 5,
+      "pbis_total": 6,
+      "started_at": "2026-04-08T14:00:00Z",
+      "completed_at": "2026-04-08T15:30:00Z"
+    },
+    {
+      "id": "3",
+      "goal": "ESCキー不具合修正とコア体験の完成 — シンタックスハイライト・スクロール強化・tmuxキーバインドを実装し、mdpopをプロダクションレディな状態に近づける",
+      "type": "development",
+      "pbis_completed": 4,
+      "pbis_total": 4,
+      "started_at": "2026-04-08T16:00:00Z",
+      "completed_at": "2026-04-08T17:30:00Z"
     }
   ]
 }

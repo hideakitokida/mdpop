@@ -2,7 +2,7 @@
   "phase": "sprint_review",
   "created_at": "2026-04-08",
   "project_name": "mdpop",
-  "sprint_number": 1,
-  "current_sprint_id": 1,
+  "sprint_number": 3,
+  "current_sprint_id": "3",
   "product_goal": "tmux popup上でMarkdown/コードファイルをリッチにプレビューするCLI/TUIツールを提供し、ターミナルワークフローを中断せずにドキュメント確認を可能にする"
 }

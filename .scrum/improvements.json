@@ -1,0 +1,41 @@
+{
+  "last_consolidation_sprint": null,
+  "entries": [
+    {
+      "id": 1,
+      "sprint_id": "1",
+      "description": "PreToolUse フックに matcher を設定する。Write|Edit のみ対象にすることで、Read/Glob/ToolSearch/SendMessage などへの不要なフック実行とエラーを防ぐ。（今回修正済み）",
+      "status": "active",
+      "created_at": "2026-04-08T13:30:00Z"
+    },
+    {
+      "id": 2,
+      "sprint_id": "1",
+      "description": "プロジェクト開始時に git init とダッシュボード起動スクリプトをセットアップする。今回は Sprint 終了時に初めて git init したが、次回からはプロジェクト立ち上げ時点で実施する。（scripts/start.sh 作成済み）",
+      "status": "active",
+      "created_at": "2026-04-08T13:30:00Z"
+    },
+    {
+      "id": 3,
+      "sprint_id": "1",
+      "description": "ダッシュボードの Python 依存（textual, watchdog）を requirements.txt か Makefile のセットアップターゲットに記載しておく。新環境でのセットアップコストをゼロにする。",
+      "status": "active",
+      "created_at": "2026-04-08T13:30:00Z"
+    }
+  ,
+    {
+      "id": 4,
+      "sprint_id": "2",
+      "description": "Developer が実装フェーズで全受け入れ基準を実装しているか、スポーン時のプロンプトで明示的に確認を求める。PBI-3で code.go が未実装のままクロスレビューに入った反省から、実装完了の定義（DoD）をプロンプトに含める。",
+      "status": "active",
+      "created_at": "2026-04-08T15:45:00Z"
+    },
+    {
+      "id": 5,
+      "sprint_id": "2",
+      "description": "キーバインドの動作確認をスプリントレビューのデモ項目に明示的に含める。今回はESCキーの不具合がレビューまで発見されなかった。実装時のテスト項目にキー操作の確認を追加する。",
+      "status": "active",
+      "created_at": "2026-04-08T15:45:00Z"
+    }
+  ]
+}

@@ -1,19 +1,47 @@
 {
-  "id": 1,
-  "goal": "Goプロジェクトの基盤を構築し、mdpopコマンドの骨格（エントリーポイント、CLI引数解析、最小限のBubbleteaアプリ起動・終了）を確立する",
+  "id": "3",
+  "goal": "ESCキー不具合修正とコア体験の完成 — シンタックスハイライト・スクロール強化・tmuxキーバインドを実装し、mdpopをプロダクションレディな状態に近づける",
   "type": "development",
   "status": "sprint_review",
-  "pbi_ids": [1],
-  "developer_count": 1,
+  "pbi_ids": [11, 5, 8, 10],
+  "developer_count": 4,
   "developers": [
     {
-      "id": "dev-001-s1",
+      "id": "dev-001-s3",
       "assigned_work": {
-        "implement": [1],
-        "review": []
+        "implement": [11],
+        "review": [5]
       },
-      "status": "completed",
+      "status": "active",
+      "sub_agents": []
+    },
+    {
+      "id": "dev-002-s3",
+      "assigned_work": {
+        "implement": [5],
+        "review": [8]
+      },
+      "status": "active",
+      "sub_agents": []
+    },
+    {
+      "id": "dev-003-s3",
+      "assigned_work": {
+        "implement": [8],
+        "review": [10]
+      },
+      "status": "active",
+      "sub_agents": []
+    },
+    {
+      "id": "dev-004-s3",
+      "assigned_work": {
+        "implement": [10],
+        "review": [11]
+      },
+      "status": "active",
       "sub_agents": []
     }
-  ]
+  ],
+  "started_at": "2026-04-08T16:00:00Z"
 }
