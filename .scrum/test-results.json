@@ -1,0 +1,147 @@
+{
+  "categories": [
+    {
+      "name": "unit",
+      "status": "passed",
+      "total": 155,
+      "passed": 155,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "go test ./...",
+      "notes": "All 155 tests pass across packages: internal/app, internal/cli, internal/platform, internal/render, internal/ui, tmux",
+      "executed_at": "2026-04-08T09:10:00Z"
+    },
+    {
+      "name": "static_analysis",
+      "status": "passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "go vet ./...",
+      "notes": "go vet passes with exit code 0; no issues found",
+      "executed_at": "2026-04-08T09:10:30Z"
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "make build && make test",
+      "details": [
+        { "check": "make build", "status": "passed", "notes": "Binary mdpop produced successfully at project root" },
+        { "check": "make test", "status": "passed", "notes": "All 6 packages pass (1 has no test files: cmd/mdpop)" }
+      ],
+      "executed_at": "2026-04-08T09:11:00Z"
+    },
+    {
+      "name": "file_structure",
+      "status": "passed",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "ls -la / stat checks",
+      "details": [
+        { "check": "tmux/mdpop.tmux is executable", "status": "passed", "notes": "-rwxr-xr-x permission confirmed" },
+        { "check": "tmux/scripts/mdpop_popup.sh is executable", "status": "passed", "notes": "-rwxr-xr-x permission confirmed" },
+        { "check": ".goreleaser.yml exists", "status": "passed", "notes": "File present with linux/darwin amd64/arm64 targets; version 2 format" },
+        { "check": "Makefile exists with build and test targets", "status": "passed", "notes": "Both 'build' and 'test' targets confirmed working" }
+      ],
+      "executed_at": "2026-04-08T09:11:30Z"
+    },
+    {
+      "name": "doc_consistency",
+      "status": "passed",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "manual review: mdpop --help vs README.md",
+      "details": [
+        {
+          "check": "mdpop --help output matches README Usage section",
+          "status": "passed",
+          "notes": "README Usage matches: 'mdpop [FILE]', 'mdpop popup [FILE]', 'mdpop popup' (future feature), 'mdpop' (future feature). Keyboard shortcuts in README match actual key handling in code."
+        },
+        {
+          "check": "README keyboard shortcuts match implementation",
+          "status": "passed",
+          "notes": "q/Esc quit, j/k scroll, Page Down/Ctrl+d half-page down, Page Up/Ctrl+u half-page up, g/Home top, G/End bottom — all match test coverage in internal/app tests"
+        },
+        {
+          "check": "README --popup flag documented",
+          "status": "passed",
+          "notes": "README shows 'mdpop popup README.md' and help output confirms '--popup' flag as alias for popup subcommand"
+        }
+      ],
+      "executed_at": "2026-04-08T09:12:00Z"
+    },
+    {
+      "name": "gomod_consistency",
+      "status": "passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "go mod tidy (idempotency check via git diff)",
+      "notes": "go mod tidy run: chroma/v2, bubbles, glamour promoted from indirect to direct; stale go.sum entries removed. go test ./... passes.",
+      "executed_at": "2026-04-08T09:12:30Z"
+    },
+    {
+      "name": "error_handling",
+      "status": "passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "mdpop /tmp/nonexistent_file_12345.md",
+      "details": [
+        {
+          "check": "Nonexistent file produces clear error message",
+          "status": "passed",
+          "notes": "Output: 'Error: cannot access file \"/tmp/nonexistent_file_12345.md\": stat /tmp/nonexistent_file_12345.md: no such file or directory'; exit code 1"
+        }
+      ],
+      "executed_at": "2026-04-08T09:13:00Z"
+    },
+    {
+      "name": "smoke",
+      "status": "skipped",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "none — CLI/TUI tool with no HTTP server",
+      "notes": "mdpop is a CLI/TUI application; no HTTP endpoints to smoke test",
+      "executed_at": "2026-04-08T09:13:30Z"
+    },
+    {
+      "name": "browser",
+      "status": "skipped",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": [],
+      "runner_command": "playwright MCP not configured",
+      "notes": "No .mcp.json found in project root; Playwright MCP server is not configured",
+      "executed_at": "2026-04-08T09:13:30Z"
+    }
+  ],
+  "overall_status": "passed_with_skips",
+  "started_at": "2026-04-08T09:00:00Z",
+  "updated_at": "2026-04-08T12:00:00Z",
+  "tester": "dev-002-int",
+  "test_focus": "static analysis, doc consistency, file structure, go.mod integrity, error handling"
+}
