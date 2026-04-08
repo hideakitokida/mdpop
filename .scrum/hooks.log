@@ -1,0 +1,3 @@
+2026-04-08T04:01:13Z [WARN] phase-gate: Denied: requirements_sprint phase: source code changes are not allowed. Work on source code is only permitted during implementation and review phases. If you found a defect, report it to the Scrum Master to create a PBI.
+2026-04-08T04:03:39Z [WARN] completion-gate: Blocked stop: Sprint review phase: sprint-history.json does not exist. A Sprint summary must be recorded before stopping.
+2026-04-08T04:13:41Z [WARN] phase-gate: Denied: sprint_review phase: source code changes are not allowed. Work on source code is only permitted during implementation and review phases. If you found a defect, report it to the Scrum Master to create a PBI.

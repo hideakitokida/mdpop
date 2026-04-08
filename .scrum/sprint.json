@@ -1,0 +1,19 @@
+{
+  "id": 1,
+  "goal": "Goプロジェクトの基盤を構築し、mdpopコマンドの骨格（エントリーポイント、CLI引数解析、最小限のBubbleteaアプリ起動・終了）を確立する",
+  "type": "development",
+  "status": "sprint_review",
+  "pbi_ids": [1],
+  "developer_count": 1,
+  "developers": [
+    {
+      "id": "dev-001-s1",
+      "assigned_work": {
+        "implement": [1],
+        "review": []
+      },
+      "status": "completed",
+      "sub_agents": []
+    }
+  ]
+}

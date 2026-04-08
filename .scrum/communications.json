@@ -1,0 +1,733 @@
+{
+  "messages": [
+    {
+      "timestamp": "2026-04-07T13:34:11Z",
+      "sender_id": "fc9f038f",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T13:34:47Z",
+      "sender_id": "fc9f038f",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Requirements elicitation developer"
+    },
+    {
+      "timestamp": "2026-04-07T13:34:55Z",
+      "sender_id": "a3b20d1eea0b9008d",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T13:34:55Z",
+      "sender_id": "req-dev",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:15Z",
+      "sender_id": "a03adf1cdcc3f060e",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:15Z",
+      "sender_id": "req-dev",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:22Z",
+      "sender_id": "add6141d06771ffbc",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:22Z",
+      "sender_id": "req-dev",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:45Z",
+      "sender_id": "a08af87126ef84497",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T13:35:45Z",
+      "sender_id": "req-dev",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:18:19Z",
+      "sender_id": "af19c799fd8f08dd5",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified requirements.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:18:33Z",
+      "sender_id": "af19c799fd8f08dd5",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:18:33Z",
+      "sender_id": "req-dev",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:19:25Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified backlog.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:21:11Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:23:21Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified backlog.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:23:51Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:25:33Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified sprint.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:25:50Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified backlog.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:12Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified D-001-architecture-decision-record.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:15Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-001-system-architecture.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:18Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-002-application-overview.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:20Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-010-data-model-entity-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:23Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-020-api-specification.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:25Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-030-screen-page-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:28Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-031-ui-component-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:31Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-040-business-rule-domain-logic.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:33Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-050-test-strategy.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:53Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified sprint.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:26:57Z",
+      "sender_id": "req-dev",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:27:30Z",
+      "sender_id": "req-dev",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Sprint 1 developer for PBI-1"
+    },
+    {
+      "timestamp": "2026-04-07T14:29:15Z",
+      "sender_id": "a44965125e0bfdcad",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:29:41Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-001-system-architecture.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:30:32Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-002-application-overview.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:31:04Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified D-001-architecture-decision-record.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:31:21Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-010-data-model-entity-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:31:41Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-020-api-specification.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:32:00Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-030-screen-page-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:32:18Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-031-ui-component-design.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:32:39Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-040-business-rule-domain-logic.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:33:03Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified S-050-test-strategy.md"
+    },
+    {
+      "timestamp": "2026-04-07T14:33:19Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified backlog.json"
+    },
+    {
+      "timestamp": "2026-04-07T14:34:52Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified cli.go"
+    },
+    {
+      "timestamp": "2026-04-07T14:35:11Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified model.go"
+    },
+    {
+      "timestamp": "2026-04-07T14:35:23Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified main.go"
+    },
+    {
+      "timestamp": "2026-04-07T14:35:59Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified cli_test.go"
+    },
+    {
+      "timestamp": "2026-04-07T14:36:16Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified model_test.go"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:25Z",
+      "sender_id": "aa66a81190d7fc27d",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:25Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:30Z",
+      "sender_id": "a50bd4df04bd7a346",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:30Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:33Z",
+      "sender_id": "aea798558a0ca04be",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:33Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:36Z",
+      "sender_id": "a0c15775fec96f3c9",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:36Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:39Z",
+      "sender_id": "a7c95764fd67d5697",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:39Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:42Z",
+      "sender_id": "a6026b01162cbbf00",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:42Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:45Z",
+      "sender_id": "a9bc51ee667f6522a",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:45Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:48Z",
+      "sender_id": "a55a060fabf6d0830",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:48Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:50Z",
+      "sender_id": "a6d8bde62741be5a6",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:50Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:52Z",
+      "sender_id": "ab5cb9c6adcd16479",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:52Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:55Z",
+      "sender_id": "ac77b9d363b66d103",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-07T14:37:55Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "progress_update",
+      "content": "waiting for task"
+    },
+    {
+      "timestamp": "2026-04-07T15:21:41Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T15:22:20Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified backlog.json"
+    },
+    {
+      "timestamp": "2026-04-07T15:22:33Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-07T15:22:41Z",
+      "sender_id": "dev-001-s1",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified sprint.json"
+    },
+    {
+      "timestamp": "2026-04-08T03:18:48Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-08T03:19:21Z",
+      "sender_id": "a2595429dbade5f9a",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T03:19:21Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Requirements elicitation interview"
+    },
+    {
+      "timestamp": "2026-04-08T03:20:01Z",
+      "sender_id": "ae84c4d7a4177ad4c",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T03:20:01Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Resume requirements interview in Japanese"
+    },
+    {
+      "timestamp": "2026-04-08T04:01:41Z",
+      "sender_id": "af61776a1713f1010",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T04:01:41Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Fix PreToolUse hook errors for ToolSearch and SendMessage"
+    },
+    {
+      "timestamp": "2026-04-08T04:03:00Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified state.json"
+    },
+    {
+      "timestamp": "2026-04-08T04:04:23Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified sprint-history.json"
+    },
+    {
+      "timestamp": "2026-04-08T04:07:46Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified settings.json"
+    },
+    {
+      "timestamp": "2026-04-08T04:10:47Z",
+      "sender_id": "a177d4abeda5f87e6",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T04:10:47Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Investigate Scrum Team Dashboard display issue"
+    },
+    {
+      "timestamp": "2026-04-08T04:13:41Z",
+      "sender_id": "a33fb1ae308e6ec42",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified app.py"
+    },
+    {
+      "timestamp": "2026-04-08T04:13:46Z",
+      "sender_id": "a33fb1ae308e6ec42",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T04:13:46Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Fix dashboard app TypeError in join call"
+    },
+    {
+      "timestamp": "2026-04-08T04:16:39Z",
+      "sender_id": "a78e5386bedeb8ca4",
+      "sender_role": "developer",
+      "recipient_id": null,
+      "type": "file_change",
+      "content": "modified start.sh"
+    },
+    {
+      "timestamp": "2026-04-08T04:16:53Z",
+      "sender_id": "a78e5386bedeb8ca4",
+      "sender_role": "teammate",
+      "recipient_id": null,
+      "type": "status_change",
+      "content": "finished work"
+    },
+    {
+      "timestamp": "2026-04-08T04:16:53Z",
+      "sender_id": "85afc8b6",
+      "sender_role": "coordinator",
+      "recipient_id": null,
+      "type": "agent_spawn",
+      "content": "spawned agent: Create dev startup script for Claude + dashboard"
+    }
+  ],
+  "max_messages": 200
+}

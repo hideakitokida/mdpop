@@ -1,0 +1,221 @@
+{
+  "product_goal": "tmux popup上でMarkdown/コードファイルをリッチにプレビューするCLI/TUIツールを提供し、ターミナルワークフローを中断せずにドキュメント確認を可能にする",
+  "next_pbi_id": 10,
+  "items": [
+    {
+      "id": 1,
+      "title": "プロジェクト基盤セットアップ",
+      "description": "Goモジュール初期化、依存ライブラリ（Bubbletea, Glamour, Lipgloss）導入、基本ディレクトリ構造の整備、エントリーポイント作成。CLIフラグ解析（ファイルパス引数、--helpなど）を含む。",
+      "status": "in_progress",
+      "priority": 1,
+      "depends_on_pbi_ids": [],
+      "sprint_id": 1,
+      "implementer_id": "dev-001-s1",
+      "reviewer_id": "scrum-master",
+      "acceptance_criteria": [
+        "go mod initでGoモジュールが初期化されている",
+        "Bubbletea, Glamour, Lipglossが依存に含まれている",
+        "cmd/mdpop/main.goにエントリーポイントが存在する",
+        "mdpop --helpでヘルプメッセージが表示される",
+        "mdpop <filepath>でファイルパスを引数として受け取れる",
+        "go buildでシングルバイナリがビルドできる",
+        "基本的なBubbleteaアプリが起動・終了（q/Ctrl+C）できる"
+      ],
+      "ux_change": "CLIコマンド `mdpop` が利用可能になる。ファイルパスを引数に指定して起動できる。最小限のTUI画面が表示され、qキーで終了できる。",
+      "design_doc_paths": [
+        ".design/specs/system-wide/S-001-system-architecture.md",
+        ".design/specs/system-wide/S-002-application-overview.md",
+        ".design/specs/decision-records/D-001-architecture-decision-record.md",
+        ".design/specs/data/S-010-data-model-entity-design.md",
+        ".design/specs/interface/S-020-api-specification.md",
+        ".design/specs/ui/S-030-screen-page-design.md",
+        ".design/specs/ui/S-031-ui-component-design.md",
+        ".design/specs/logic/S-040-business-rule-domain-logic.md",
+        ".design/specs/quality/S-050-test-strategy.md"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Markdownリッチレンダリングエンジン",
+      "description": "Glamour統合によるMarkdownのリッチレンダリング機能。見出し装飾、コードブロック、テーブル整形、リンクハイライト、リスト、強調、引用ブロックに対応。",
+      "status": "refined",
+      "priority": 2,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        "Markdownファイルを読み込み、Glamourでレンダリングした結果をTUI上に表示できる",
+        "見出し（h1〜h6）がレベルに応じた装飾で表示される",
+        "コードブロックがシンタックスハイライト付きで表示される",
+        "テーブルが整形されて表示される",
+        "リンクがハイライト表示される",
+        "箇条書き・番号付きリストが正しく表示される",
+        "太字・斜体の強調が反映される",
+        "引用ブロックが視覚的に区別されて表示される",
+        "ターミナル幅に応じてレンダリング幅が調整される"
+      ],
+      "ux_change": "mdpopでMarkdownファイルを開くと、リッチにフォーマットされたドキュメントが表示される。見出し、コード、テーブルなどが色付き・装飾付きで見やすく表示される。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-032-design-system-style-guide.md"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "コードファイルのシンタックスハイライト",
+      "description": "ソースコードファイル（Go, Python, JS, TS, Rust, Shell, YAML, JSON等）のシンタックスハイライト対応。ファイル拡張子による言語自動判定。",
+      "status": "refined",
+      "priority": 3,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        ".go, .py, .js, .ts, .rs, .sh, .yaml, .jsonファイルがシンタックスハイライト付きで表示される",
+        "ファイル拡張子に基づいて言語が自動判定される",
+        "行番号が表示される",
+        "未知の拡張子のファイルはプレーンテキストとして表示される",
+        "MDファイルとコードファイルを拡張子で自動的に切り替えてレンダリングする"
+      ],
+      "ux_change": "mdpopでソースコードファイルを開くと、シンタックスハイライト付きで色分けされたコードが表示される。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-032-design-system-style-guide.md"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "tmux popup統合",
+      "description": "tmux 3.2+のpopup機能によるオーバーレイ表示。起動・終了の制御、popupサイズ・位置の設定。tmux display-popupコマンドのラッパースクリプト/サブコマンドを提供。",
+      "status": "refined",
+      "priority": 4,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        "mdpop popup <filepath>またはmdpop --popupでtmux popupとしてプレビューが起動する",
+        "tmux環境外で実行した場合はエラーメッセージを表示する",
+        "tmux 3.2未満の場合はエラーメッセージを表示する",
+        "popupのサイズがターミナルの80%程度に自動設定される",
+        "popupを閉じる（q/Esc）と元のtmux作業に即座に戻れる",
+        "popupの中央配置が正しく動作する"
+      ],
+      "ux_change": "tmux上でフローティングオーバーレイとしてプレビューが表示される。現在の作業を覆うように表示され、閉じると即座に元に戻る。",
+      "design_doc_paths": [
+        ".design/specs/system-wide/S-001-system-architecture.md"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "tmuxキーバインド設定",
+      "description": "tmuxプラグインまたは設定スクリプトによるキーバインド起動（例: prefix + m）。.tmux.confへの設定追加方法をドキュメント化。",
+      "status": "refined",
+      "priority": 5,
+      "depends_on_pbi_ids": [
+        4
+      ],
+      "acceptance_criteria": [
+        ".tmux.confに追加する設定行のサンプルが提供される",
+        "prefix + m でmdpopがtmux popup内で起動する",
+        "キーバインドはカスタマイズ可能であることがドキュメントに記載されている",
+        "TPM（tmux plugin manager）形式のプラグインディレクトリ構造が整っている",
+        "インストール手順のREADMEが整備されている"
+      ],
+      "ux_change": "tmuxのキーバインド（prefix + m）を押すだけでプレビューが起動する。設定は.tmux.confに1行追加するだけ。",
+      "design_doc_paths": [
+        ".design/specs/docs/D-014-cli-reference.md",
+        ".design/specs/operations/S-061-configuration-management.md"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "クリップボード連携",
+      "description": "起動時にシステムクリップボードを確認し、有効なファイルパスがあれば優先的にプレビュー。macOS（pbpaste）/Linux（xclip, xsel, wl-paste）両対応。",
+      "status": "refined",
+      "priority": 6,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        "macOSでpbpasteからクリップボード内容を取得できる",
+        "Linuxでxclip/xsel/wl-pasteからクリップボード内容を取得できる",
+        "クリップボードに有効なファイルパスがある場合、そのファイルが自動的にプレビューされる",
+        "クリップボードの内容がファイルパスでない場合はスキップされる",
+        "クリップボードのパスが存在しないファイルを指す場合はスキップされる",
+        "クリップボードツールが未インストールの場合はエラーにならず静かにスキップされる",
+        "ファイルパス引数が明示的に指定された場合はクリップボードより引数が優先される"
+      ],
+      "ux_change": "ファイルパスをコピーした状態でmdpopを起動すると、自動的にそのファイルがプレビューされる。引数入力が不要になる。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-034-ux-flow-user-journey.md"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "fzf的ファイル選択UI",
+      "description": "ファイルパス未指定・クリップボード連携でもファイルが特定されなかった場合のインタラクティブなファジーファインダーUI。Bubbleteaコンポーネントとして実装。",
+      "status": "refined",
+      "priority": 7,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        "ファイルパス未指定かつクリップボードにも有効なパスがない場合にファイル選択UIが表示される",
+        "カレントディレクトリ配下のファイルが一覧表示される",
+        "インクリメンタル検索（タイプして絞り込み）ができる",
+        "上下キー/j/kでファイルを選択できる",
+        "Enterでファイルを確定しプレビューに遷移する",
+        "Escでキャンセルして終了できる",
+        ".md/.go/.py/.js/.ts/.rs/.sh/.yaml/.jsonなどの対応ファイルが優先表示される"
+      ],
+      "ux_change": "ファイルを指定せずにmdpopを起動すると、fzfライクなファイル選択画面が表示される。文字を打つとリアルタイムで絞り込まれ、選択するとプレビューが表示される。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-034-ux-flow-user-journey.md"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "スクロール操作",
+      "description": "キーボード操作（j/k, 矢印, Page Up/Down）によるスクロール。スクロールインジケーター（位置バー）表示。Bubbleteaのviewport機能を活用。",
+      "status": "refined",
+      "priority": 8,
+      "depends_on_pbi_ids": [
+        2
+      ],
+      "acceptance_criteria": [
+        "j/下矢印で1行下にスクロールできる",
+        "k/上矢印で1行上にスクロールできる",
+        "Page Down/Ctrl+dで半ページ下にスクロールできる",
+        "Page Up/Ctrl+uで半ページ上にスクロールできる",
+        "g/Homeで先頭に移動できる",
+        "G/Endで末尾に移動できる",
+        "右端にスクロールインジケーター（位置バー）が表示される",
+        "現在位置/全体行数がステータスバーに表示される"
+      ],
+      "ux_change": "長いドキュメントをvimライクなキー操作でスムーズにスクロールできる。画面右端のインジケーターで現在位置が一目でわかる。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-032-design-system-style-guide.md"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "ビルド・配布パイプライン",
+      "description": "GoReleaser設定、macOS/Linux向けクロスコンパイル、GitHub Releasesへの自動リリース。Makefileも整備。",
+      "status": "refined",
+      "priority": 9,
+      "depends_on_pbi_ids": [
+        1
+      ],
+      "acceptance_criteria": [
+        ".goreleaser.ymlが設定されている",
+        "goreleaser releaseでmacOS（amd64/arm64）とLinux（amd64/arm64）向けバイナリが生成される",
+        "Makefileにbuild, test, release等のターゲットが定義されている",
+        "GitHub Actionsのリリースワークフローが整備されている",
+        "タグをpushすると自動的にGitHub Releasesにバイナリがアップロードされる",
+        "READMEにインストール手順が記載されている"
+      ],
+      "ux_change": "GitHub Releasesからプラットフォームに合ったバイナリをダウンロードしてインストールできる。",
+      "design_doc_paths": [
+        ".design/specs/operations/S-061-configuration-management.md",
+        ".design/specs/docs/D-014-cli-reference.md"
+      ]
+    }
+  ]
+}
