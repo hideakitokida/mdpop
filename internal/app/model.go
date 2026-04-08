@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/hideaki/mdpop/internal/cli"
+	"github.com/hideaki/mdpop/internal/platform"
 	"github.com/hideaki/mdpop/internal/render"
 	"github.com/hideaki/mdpop/internal/ui"
 )
@@ -42,11 +44,25 @@ type Model struct {
 	// ファイル選択用フィールド (ModeSelector)
 	selector ui.SelectorModel
 
+	// コピーフィードバック (ModePreview)
+	copyStatus string // "Copied!" または "" — フッターに一時表示するメッセージ
+
 	// 共通フィールド
 	width    int
 	height   int
 	quitting bool
 	err      error
+}
+
+// clearCopyStatusMsg はcopyStatusを消去するタイマーメッセージ。
+// clearCopyStatusAfter によって2秒後に送信される。
+type clearCopyStatusMsg struct{}
+
+// clearCopyStatusAfter は指定時間後に clearCopyStatusMsg を送るコマンドを返す。
+func clearCopyStatusAfter(d time.Duration) tea.Cmd {
+	return tea.Tick(d, func(t time.Time) tea.Msg {
+		return clearCopyStatusMsg{}
+	})
 }
 
 // headerHeight と footerHeight は固定の行数。
@@ -240,6 +256,11 @@ func (m Model) updateSelector(msg tea.Msg) (tea.Model, tea.Cmd) {
 // これにより viewport のデフォルトキーバインドとの競合を防ぐ。
 func (m Model) updatePreview(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case clearCopyStatusMsg:
+		// コピーフィードバックを消去する
+		m.copyStatus = ""
+		return m, nil
+
 	case tea.KeyMsg:
 		// 終了キーを最初に処理する。
 		// msg.Type による判定はターミナル差異に影響されない。
@@ -252,9 +273,16 @@ func (m Model) updatePreview(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.quitting = true
 			return m, tea.Quit
 		case tea.KeyRunes:
-			if string(msg.Runes) == "q" {
+			switch string(msg.Runes) {
+			case "q":
 				m.quitting = true
 				return m, tea.Quit
+			case "y":
+				// ファイル全体の生テキストをクリップボードにコピーする。
+				// エラーは無視する（ツール未インストール時のサイレント失敗）。
+				_ = platform.WriteToClipboard(m.content)
+				m.copyStatus = "Copied!"
+				return m, clearCopyStatusAfter(2 * time.Second)
 			}
 		}
 
@@ -390,7 +418,11 @@ func (m Model) View() string {
 
 	// フッターに位置情報を追加
 	scrollInfo := fmt.Sprintf("  %d%%  (%d/%d行)", int(percent*100), currentLine, totalLines)
-	footerText := "q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end" + scrollInfo
+	footerText := "q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end  y: copy" + scrollInfo
+	// copyStatus が設定されている場合は優先表示する（約2秒間）
+	if m.copyStatus != "" {
+		footerText = m.copyStatus
+	}
 	footer := footerStyle.Render(footerText)
 
 	// スクロールバーをviewportの右端に配置

@@ -25,3 +25,21 @@ fi
 
 # Register the key binding: prefix + <key> runs the popup script.
 tmux bind-key "$MDPOP_KEY" run-shell "$CURRENT_DIR/scripts/mdpop_popup.sh"
+
+# --- PBI-12: マウスモードとクリップボード自動コピー ---
+
+# マウスモードを有効化（tmuxがマウスイベントを処理する）。
+# mdpop アプリ自体はマウスモードを使用しないため、tmuxが通常通りマウスを管理する。
+tmux set-option -g mouse on 2>/dev/null || true
+
+# copy-mode でのマウスドラッグ選択をシステムクリップボードへ自動コピーする。
+# copy-mode と copy-mode-vi の両方を設定する。
+if command -v pbcopy >/dev/null 2>&1; then
+    # macOS: pbcopy を使用
+    tmux bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
+    tmux bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
+else
+    # Linux: xclip を使用
+    tmux bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
+    tmux bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
+fi

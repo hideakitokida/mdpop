@@ -750,3 +750,114 @@ func TestScrollNotReadyBeforeWindowSize(t *testing.T) {
 		// tea.Quit以外のcmdは問題なし
 	}
 }
+
+// ── PBI-12: yキークリップボードコピーテスト ───────────────────────────────
+
+func TestUpdate_YKey_SetsCopyStatus(t *testing.T) {
+	// ModePreviewでyキーを押すとcopyStatusが"Copied!"になる
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	content := "Hello, World!\nThis is the file content."
+	if err := os.WriteFile(testFile, []byte(content), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	msg := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}}
+	updated, _ := m.Update(msg)
+	model := updated.(Model)
+
+	if model.copyStatus != "Copied!" {
+		t.Errorf("copyStatus = %q, want %q after y key press", model.copyStatus, "Copied!")
+	}
+	// quittingはfalseのまま（yキーは終了しない）
+	if model.quitting {
+		t.Error("quitting should be false after y key press (only copy, not quit)")
+	}
+}
+
+func TestUpdate_YKey_ReturnsClearCmd(t *testing.T) {
+	// yキー押下後にclearCopyStatusAfterコマンドが返る（nil でない）
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	if err := os.WriteFile(testFile, []byte("content"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	msg := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}}
+	_, cmd := m.Update(msg)
+
+	if cmd == nil {
+		t.Error("cmd should not be nil after y key press (clearCopyStatusAfter should be returned)")
+	}
+}
+
+func TestUpdate_ClearCopyStatusMsg_ClearsStatus(t *testing.T) {
+	// clearCopyStatusMsg 受信後に copyStatus が空文字列になる
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	if err := os.WriteFile(testFile, []byte("content"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	// まずyキーでcopyStatusを設定する
+	yMsg := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}}
+	updated, _ := m.Update(yMsg)
+	m = updated.(Model)
+
+	if m.copyStatus != "Copied!" {
+		t.Fatalf("copyStatus should be 'Copied!' before clear, got %q", m.copyStatus)
+	}
+
+	// clearCopyStatusMsgを送信
+	clearMsg := clearCopyStatusMsg{}
+	updated, cmd := m.Update(clearMsg)
+	model := updated.(Model)
+
+	if model.copyStatus != "" {
+		t.Errorf("copyStatus = %q after clearCopyStatusMsg, want empty string", model.copyStatus)
+	}
+	if cmd != nil {
+		t.Error("cmd should be nil after clearCopyStatusMsg")
+	}
+}
+
+func TestView_FooterShowsCopyHint(t *testing.T) {
+	// 通常フッターに "y" と "copy" が含まれる
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	os.WriteFile(testFile, []byte("content"), 0644)
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	view := m.View()
+	if !strings.Contains(view, "y: copy") {
+		t.Errorf("footer should contain 'y: copy', got view without it")
+	}
+}
+
+func TestView_FooterShowsCopied(t *testing.T) {
+	// copyStatus == "Copied!" のとき View() のフッターが "Copied!" を含む
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	os.WriteFile(testFile, []byte("content"), 0644)
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	// copyStatusを直接設定して確認する
+	m.copyStatus = "Copied!"
+	view := m.View()
+
+	if !strings.Contains(view, "Copied!") {
+		t.Errorf("footer should contain 'Copied!' when copyStatus is set, got: %q", view)
+	}
+	// 通常のフッターヒント（y: copy）は非表示になる
+	if strings.Contains(view, "y: copy") {
+		t.Error("footer should NOT show 'y: copy' when 'Copied!' status is active")
+	}
+}

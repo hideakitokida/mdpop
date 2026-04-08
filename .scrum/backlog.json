@@ -1,6 +1,6 @@
 {
   "product_goal": "tmux popup上でMarkdown/コードファイルをリッチにプレビューするCLI/TUIツールを提供し、ターミナルワークフローを中断せずにドキュメント確認を可能にする",
-  "next_pbi_id": 13,
+  "next_pbi_id": 14,
   "items": [
     {
       "id": 1,
@@ -301,15 +301,46 @@
       "review_doc_path": ".scrum/reviews/pbi-11-review.md"
     },
     {
-      "id": 12,
-      "title": "プレビュー画面でのマウス選択・テキストコピー対応",
-      "description": "プレビュー画面（ModePreview）でマウスを使ってテキストを選択し、クリップボードにコピーできるようにしたい。現状はBubbletea/TUIのマウスイベント処理がないため、ターミナルのデフォルトマウス選択が機能しない可能性がある。再現手順: mdpop <file> を起動 → マウスでテキストをドラッグ選択 → コピーできない。",
+      "id": 13,
+      "title": "不具合: tmux環境でyキーコピーがクリップボードに入らない",
+      "description": "tmux環境でmdpopを起動しyキーを押すとフッターに「Copied!」は表示されるが、実際のシステムクリップボードにテキストが入らない。原因として、tmux環境ではpbcopy/xclipがtmuxの内部バッファに書き込まれる一方でシステムクリップボードと同期されないケースがある。OSC 52エスケープシーケンスによるクリップボード書き込み、またはtmux-yank形式（`tmux load-buffer -` + `tmux save-buffer - | pbcopy`）の使用を検討する。再現手順: tmuxセッション内でmdpop <file>を起動 → yキーを押す → 別アプリでCmd+V/Ctrl+Vを試みる → 貼り付けられない。",
       "status": "draft",
-      "priority": 5,
+      "priority": 2,
       "depends_on_pbi_ids": [],
       "acceptance_criteria": [],
-      "ux_change": "プレビュー画面でマウスドラッグによるテキスト選択が可能になり、通常のターミナル操作と同様にクリップボードへコピーできる。",
+      "ux_change": "tmux環境でyキーを押すとシステムクリップボードに正しくテキストがコピーされ、他のアプリで貼り付けできる。",
       "design_doc_paths": []
+    },
+    {
+      "id": 12,
+      "sprint_id": "4",
+      "implementer_id": "dev-001-s4",
+      "reviewer_id": "scrum-master",
+      "title": "プレビュー画面でのテキストコピー対応（yキー全体コピー + tmuxマウス自動コピー）",
+      "description": "プレビュー画面でのテキストコピーを2つのアプローチで実現する。(1) yキー: internal/platform/clipboard.go に WriteToClipboard を追加し、model.go で y キー押下時にファイル全体をクリップボードへコピー＋「Copied!」フィードバック表示。(2) tmux委任: tmux/mdpop.tmux に mouse on と copy-pipe 設定を追加し、tmux環境でのマウスドラッグ選択が自動的にシステムクリップボードへコピーされるよう設定。アプリはマウスモード未使用なので tmux がそのまま選択を受け取れる。",
+      "status": "done",
+      "priority": 5,
+      "depends_on_pbi_ids": [],
+      "acceptance_criteria": [
+        "プレビュー画面（ModePreview）で `y` キーを押すと表示中ファイルの生テキスト全体がクリップボードにコピーされる",
+        "コピー成功後、フッターに「Copied!」のフィードバックが約2秒間表示される",
+        "internal/platform/clipboard.go に WriteToClipboard(text string) error 関数が実装される",
+        "macOS では pbcopy を使用してクリップボードに書き込む",
+        "Linux では wl-copy（Wayland）→ xclip → xsel の順でフォールバックする",
+        "クリップボードツールが未インストールの場合はサイレントに失敗する（エラー表示なし）",
+        "tmux/mdpop.tmux に `set -g mouse on` の設定が追加される",
+        "tmux/mdpop.tmux に copy-mode の MouseDragEnd1Pane に対する copy-pipe 設定が追加される（macOS: pbcopy、Linux: xclip/wl-copy）",
+        "マウスモードを有効化しないことでターミナルネイティブのマウス選択が引き続き動作する",
+        "READMEのキーボードショートカット一覧に `y: ファイル内容をクリップボードにコピー` が追記される",
+        "READMEにtmuxマウスコピー設定の説明が追記される",
+        "WriteToClipboard のユニットテストが存在し通過する",
+        "go test ./... が全て通過する"
+      ],
+      "ux_change": "yキーでファイル全体をワンキーでクリップボードへコピーできる（フッターに「Copied!」表示）。tmux環境ではマウスドラッグで任意のテキストを選択するだけで自動的にクリップボードへコピーされる。",
+      "design_doc_paths": [
+        ".design/specs/ui/S-031-ui-component-design.md",
+        ".design/specs/ui/S-034-ux-flow-user-journey.md"
+      ]
     }
   ]
 }

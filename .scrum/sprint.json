@@ -1,47 +1,20 @@
 {
-  "id": "3",
-  "goal": "ESCキー不具合修正とコア体験の完成 — シンタックスハイライト・スクロール強化・tmuxキーバインドを実装し、mdpopをプロダクションレディな状態に近づける",
+  "id": "4",
+  "goal": "yキーによるファイル全体コピーとtmuxマウス自動コピーを実装し、mdpopのテキストコピー体験を完成させる",
   "type": "development",
   "status": "sprint_review",
-  "pbi_ids": [11, 5, 8, 10],
-  "developer_count": 4,
+  "pbi_ids": [12],
+  "developer_count": 1,
   "developers": [
     {
-      "id": "dev-001-s3",
+      "id": "dev-001-s4",
       "assigned_work": {
-        "implement": [11],
-        "review": [5]
-      },
-      "status": "active",
-      "sub_agents": []
-    },
-    {
-      "id": "dev-002-s3",
-      "assigned_work": {
-        "implement": [5],
-        "review": [8]
-      },
-      "status": "active",
-      "sub_agents": []
-    },
-    {
-      "id": "dev-003-s3",
-      "assigned_work": {
-        "implement": [8],
-        "review": [10]
-      },
-      "status": "active",
-      "sub_agents": []
-    },
-    {
-      "id": "dev-004-s3",
-      "assigned_work": {
-        "implement": [10],
-        "review": [11]
+        "implement": [12],
+        "review": []
       },
       "status": "active",
       "sub_agents": []
     }
   ],
-  "started_at": "2026-04-08T16:00:00Z"
+  "started_at": "2026-04-08T20:00:00Z"
 }

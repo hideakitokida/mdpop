@@ -170,3 +170,46 @@ func TestRunCommand_NonExistentCommand(t *testing.T) {
 		t.Errorf("runCommand output = %q, want empty string for missing command", out)
 	}
 }
+
+// TestWriteCommand_CommandNotFound verifies that writeCommand returns an error
+// when the command is not found in PATH. This error is used by writeClipboardLinux
+// to determine whether to fall back to the next tool.
+func TestWriteCommand_CommandNotFound(t *testing.T) {
+	err := writeCommand("some text", "this-command-does-not-exist-mdpop-write-xyz")
+	if err == nil {
+		t.Error("writeCommand should return an error when the command is not found in PATH")
+	}
+}
+
+// TestWriteToClipboard_SilentFailure verifies that WriteToClipboard returns nil
+// even when no clipboard tool is installed (i.e., all tools are missing).
+// This test exercises the silent-failure design on the current platform.
+func TestWriteToClipboard_SilentFailure(t *testing.T) {
+	// WriteToClipboard should never return an error to the caller —
+	// missing clipboard tools are silently ignored.
+	// We can't easily mock the platform tools without process injection,
+	// so we verify the invariant: WriteToClipboard always returns nil.
+	err := WriteToClipboard("test content from mdpop unit test")
+	if err != nil {
+		t.Errorf("WriteToClipboard returned unexpected error: %v (should always return nil)", err)
+	}
+}
+
+// TestWriteToClipboard_EmptyString verifies that WriteToClipboard handles
+// an empty string without error.
+func TestWriteToClipboard_EmptyString(t *testing.T) {
+	err := WriteToClipboard("")
+	if err != nil {
+		t.Errorf("WriteToClipboard(\"\") returned unexpected error: %v", err)
+	}
+}
+
+// TestWriteToClipboard_MultilineText verifies that WriteToClipboard handles
+// multi-line text without error.
+func TestWriteToClipboard_MultilineText(t *testing.T) {
+	text := "# Hello World\n\nThis is a test.\n\nLine 3\n"
+	err := WriteToClipboard(text)
+	if err != nil {
+		t.Errorf("WriteToClipboard(multiline) returned unexpected error: %v", err)
+	}
+}

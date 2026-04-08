@@ -1,19 +1,21 @@
 {
-  "last_consolidation_sprint": null,
+  "last_consolidation_sprint": "3",
   "entries": [
     {
       "id": 1,
       "sprint_id": "1",
       "description": "PreToolUse フックに matcher を設定する。Write|Edit のみ対象にすることで、Read/Glob/ToolSearch/SendMessage などへの不要なフック実行とエラーを防ぐ。（今回修正済み）",
-      "status": "active",
-      "created_at": "2026-04-08T13:30:00Z"
+      "status": "archived",
+      "created_at": "2026-04-08T13:30:00Z",
+      "archived_at": "2026-04-08T18:00:00Z"
     },
     {
       "id": 2,
       "sprint_id": "1",
       "description": "プロジェクト開始時に git init とダッシュボード起動スクリプトをセットアップする。今回は Sprint 終了時に初めて git init したが、次回からはプロジェクト立ち上げ時点で実施する。（scripts/start.sh 作成済み）",
-      "status": "active",
-      "created_at": "2026-04-08T13:30:00Z"
+      "status": "archived",
+      "created_at": "2026-04-08T13:30:00Z",
+      "archived_at": "2026-04-08T18:00:00Z"
     },
     {
       "id": 3,
@@ -21,8 +23,7 @@
       "description": "ダッシュボードの Python 依存（textual, watchdog）を requirements.txt か Makefile のセットアップターゲットに記載しておく。新環境でのセットアップコストをゼロにする。",
       "status": "active",
       "created_at": "2026-04-08T13:30:00Z"
-    }
-  ,
+    },
     {
       "id": 4,
       "sprint_id": "2",
@@ -36,6 +37,20 @@
       "description": "キーバインドの動作確認をスプリントレビューのデモ項目に明示的に含める。今回はESCキーの不具合がレビューまで発見されなかった。実装時のテスト項目にキー操作の確認を追加する。",
       "status": "active",
       "created_at": "2026-04-08T15:45:00Z"
+    },
+    {
+      "id": 6,
+      "sprint_id": "3",
+      "description": "複雑な実装PBIには参考実装コード（スニペット）をDeveloperプロンプトに含める。Sprint 3でPBI-10の再実装が成功した要因の一つ。空実装・スタブ止まりのリスクを下げる効果がある。",
+      "status": "active",
+      "created_at": "2026-04-08T18:00:00Z"
+    },
+    {
+      "id": 7,
+      "sprint_id": "3",
+      "description": "Backlog Refinement時に「ターミナルユーザーの慣習的な操作」（マウス操作、クリップボード、キーバインド等）を受け入れ基準に含めることを検討する。Sprint Reviewで「マウスでコピーしたい」という要望が出たように、TUIツールではUXの想定外の操作が漏れやすい。",
+      "status": "active",
+      "created_at": "2026-04-08T18:00:00Z"
     }
   ]
 }

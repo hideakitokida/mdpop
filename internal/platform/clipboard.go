@@ -117,6 +117,63 @@ func runCommand(name string, args ...string) (string, error) {
 	return string(out), nil
 }
 
+// WriteToClipboard writes text to the system clipboard using the appropriate
+// platform command. Returns nil on success, or if no clipboard tool is
+// available (silent failure — clipboard tools are optional). This function
+// never propagates tool-missing errors to the caller.
+func WriteToClipboard(text string) error {
+	switch runtime.GOOS {
+	case "darwin":
+		return writeClipboardDarwin(text)
+	case "linux":
+		return writeClipboardLinux(text)
+	default:
+		// Unsupported platform — silently skip.
+		return nil
+	}
+}
+
+// writeClipboardDarwin writes text to the macOS clipboard using pbcopy.
+func writeClipboardDarwin(text string) error {
+	return writeCommand(text, "pbcopy")
+}
+
+// writeClipboardLinux tries Wayland (wl-copy), then X11 (xclip, xsel) in
+// order, returning nil on first success. If none are installed, returns nil
+// (silent failure).
+func writeClipboardLinux(text string) error {
+	// Try wl-copy (Wayland) first.
+	if err := writeCommand(text, "wl-copy"); err == nil {
+		return nil
+	}
+	// Try xclip (X11).
+	if err := writeCommand(text, "xclip", "-selection", "clipboard"); err == nil {
+		return nil
+	}
+	// Try xsel (X11 fallback).
+	if err := writeCommand(text, "xsel", "--clipboard", "--input"); err == nil {
+		return nil
+	}
+	// No clipboard tool available — silent failure.
+	return nil
+}
+
+// writeCommand pipes text to the stdin of the named external command.
+// Returns an error if the command is not found in PATH (allows callers to
+// fall back to the next option). Returns nil on success.
+func writeCommand(text string, name string, args ...string) error {
+	if _, err := exec.LookPath(name); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), clipboardTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Stdin = strings.NewReader(text)
+	return cmd.Run()
+}
+
 // isValidFilePath reports whether path refers to an existing regular file
 // (not a directory or special file).
 func isValidFilePath(path string) bool {

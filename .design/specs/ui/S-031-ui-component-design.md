@@ -1,8 +1,8 @@
 ---
 catalog_id: S-031
 created_sprint: 1
-last_updated_sprint: 3
-related_pbis: [1, 11]
+last_updated_sprint: 4
+related_pbis: [1, 11, 12]
 frozen: false
 revision_history:
   - sprint: 1
@@ -20,6 +20,11 @@ revision_history:
     date: "2026-04-08"
     summary: "PBI-11: ESCキー不具合修正。updatePreview()でviewport.Update()を呼ぶ前にtea.KeyEscをtea.KeyMsgのTypeフィールドで直接チェックする設計を追加。"
     pbis: [11]
+  - sprint: 4
+    author: "dev-001-s4"
+    date: "2026-04-08"
+    summary: "PBI-12: yキークリップボードコピー機能のUIコンポーネント設計。Model.copyStatusフィールド、clearCopyStatusMsg型、フッターの動的表示（Copied!フィードバック）を追加。"
+    pbis: [12]
 ---
 
 # UI Component Design
@@ -190,6 +195,118 @@ ModeSelector の ESCキーハンドリングは `updateSelector()` から `selec
 | `TestUpdate_QuitOnCtrlC` | Ctrl+C → `quitting=true`（既存動作維持） |
 | `TestSelectorModel_QuitOnEsc` | ModeSelector でESC → `Quitting=true`（既存確認） |
 
+---
+
+## Sprint 4 / PBI-12: yキークリップボードコピー UIコンポーネント設計
+
+### 概要
+
+ModePreview において `y` キー押下でファイル全体をクリップボードへコピーし、
+フッターに「Copied!」フィードバックを約2秒間表示する機能を追加する。
+
+### Model への新フィールド追加
+
+```go
+type Model struct {
+    // ... 既存フィールド ...
+    copyStatus string  // "Copied!" または "" — フッターに一時表示するメッセージ
+}
+```
+
+`copyStatus` は通常は空文字列。y キー押下後に `"Copied!"` が設定され、
+`tea.Tick` によるタイマーが2秒後に `clearCopyStatusMsg` を送信して空文字列に戻す。
+
+### カスタムメッセージ型
+
+```go
+// clearCopyStatusMsg は copyStatus を消去するタイマーメッセージ。
+// tea.Tick(2 * time.Second, ...) によって送信される。
+type clearCopyStatusMsg struct{}
+
+// clearCopyStatusAfter は指定時間後に clearCopyStatusMsg を送るコマンドを返す。
+func clearCopyStatusAfter(d time.Duration) tea.Cmd {
+    return tea.Tick(d, func(t time.Time) tea.Msg {
+        return clearCopyStatusMsg{}
+    })
+}
+```
+
+### yキーハンドラの設計
+
+`updatePreview()` の `tea.KeyRunes` ブロックに `y` キーのハンドラを追加する。
+既存の `q` キー判定と `y` キー判定を `switch string(msg.Runes)` でまとめて処理する。
+
+**追加するコード箇所 (model.go の updatePreview 内):**
+
+```go
+case tea.KeyRunes:
+    switch string(msg.Runes) {
+    case "y":
+        _ = platform.WriteToClipboard(m.content)
+        m.copyStatus = "Copied!"
+        return m, clearCopyStatusAfter(2 * time.Second)
+    case "q":
+        m.quitting = true
+        return m, tea.Quit
+    // ... 既存のスクロールキー ...
+    }
+```
+
+**注意:** `platform.WriteToClipboard` のエラーは無視する (`_ =`)。
+クリップボードツールが未インストールの場合でも「Copied!」フィードバックは表示する。
+（静かな失敗の設計方針: 受け入れ基準 AC-6 に準拠）
+
+**Update() に clearCopyStatusMsg ハンドラを追加:**
+
+```go
+case clearCopyStatusMsg:
+    m.copyStatus = ""
+    return m, nil
+```
+
+このハンドラは `updatePreview()` 内の `switch msg := msg.(type)` に追加する。
+
+### フッターの動的表示設計
+
+`View()` のフッター生成ロジックを変更して `copyStatus` を優先表示する:
+
+```go
+// フッターテキストを決定する。copyStatus が設定されていれば優先表示する。
+footerText := "q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end  y: copy" + scrollInfo
+if m.copyStatus != "" {
+    footerText = m.copyStatus  // "Copied!" を一時的に優先表示
+}
+footer := footerStyle.Render(footerText)
+```
+
+**設計上の注意点:**
+- `copyStatus` が設定されている間はスクロール位置情報（scrollInfo）も非表示になる
+- これは意図的な設計: フィードバックメッセージを目立たせるため
+- 2秒後に自動復帰するため、ユーザー体験への影響は最小限
+
+### キーバインドテーブル更新
+
+フッターに常時表示するキーバインドヒントに `y: copy` を追加する:
+
+**変更前:**
+```
+q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end
+```
+
+**変更後:**
+```
+q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end  y: copy
+```
+
+### テスト要件
+
+| テスト名 | 確認内容 |
+|---|---|
+| `TestUpdate_YKeyCopyStatus` | yキー押下後 `copyStatus == "Copied!"` かつ `clearCopyStatusAfter` コマンドが返る |
+| `TestUpdate_ClearCopyStatusMsg` | `clearCopyStatusMsg` 受信後 `copyStatus == ""` になる |
+| `TestView_FooterShowsCopyHint` | 通常フッターに "y: copy" が含まれる |
+| `TestView_FooterShowsCopied` | `copyStatus == "Copied!"` のとき View() のフッターが "Copied!" を含む |
+
 ## Constraints
 
 - Lipgloss のスタイルはターミナルのカラーサポート (True Color, 256色,
@@ -197,6 +314,9 @@ ModeSelector の ESCキーハンドリングは `updateSelector()` から `selec
 - Bubbletea のフレームワーク制約: View() は string を返す必要がある
 - コンポーネントは現時点では関数として実装し、将来必要に応じて
   Bubbletea の Sub-Model パターンに移行する
+- `clearCopyStatusMsg` は `updatePreview()` 内の型スイッチで処理する。
+  `Update()` のトップレベルではなく `updatePreview()` 内に配置することで、
+  ModeSelector との状態混在を防ぐ。
 
 ## References
 

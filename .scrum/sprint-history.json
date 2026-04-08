@@ -26,6 +26,15 @@
       "pbis_total": 4,
       "started_at": "2026-04-08T16:00:00Z",
       "completed_at": "2026-04-08T17:30:00Z"
+    },
+    {
+      "id": "4",
+      "goal": "yキーによるファイル全体コピーとtmuxマウス自動コピーを実装し、mdpopのテキストコピー体験を完成させる",
+      "type": "development",
+      "pbis_completed": 1,
+      "pbis_total": 1,
+      "started_at": "2026-04-08T20:00:00Z",
+      "completed_at": "2026-04-08T21:00:00Z"
     }
   ]
 }
