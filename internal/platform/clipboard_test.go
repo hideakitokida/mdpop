@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"fmt"
 	"os"
 	"testing"
 )
@@ -181,23 +182,83 @@ func TestWriteCommand_CommandNotFound(t *testing.T) {
 	}
 }
 
-// TestWriteToClipboard_SilentFailure verifies that WriteToClipboard returns nil
-// even when no clipboard tool is installed (i.e., all tools are missing).
-// This test exercises the silent-failure design on the current platform.
-func TestWriteToClipboard_SilentFailure(t *testing.T) {
-	// WriteToClipboard should never return an error to the caller —
-	// missing clipboard tools are silently ignored.
-	// We can't easily mock the platform tools without process injection,
-	// so we verify the invariant: WriteToClipboard always returns nil.
-	err := WriteToClipboard("test content from mdpop unit test")
+// TestWriteToClipboard_WithMock verifies that WriteToClipboard delegates to
+// the clipboardWriter function, allowing tests to control behavior.
+func TestWriteToClipboard_WithMock(t *testing.T) {
+	var captured string
+	restore := OverrideClipboardWriter(func(text string) error {
+		captured = text
+		return nil
+	})
+	defer restore()
+
+	err := WriteToClipboard("hello")
 	if err != nil {
-		t.Errorf("WriteToClipboard returned unexpected error: %v (should always return nil)", err)
+		t.Errorf("WriteToClipboard returned unexpected error: %v", err)
+	}
+	if captured != "hello" {
+		t.Errorf("captured = %q, want %q", captured, "hello")
+	}
+}
+
+// TestOverrideClipboardWriter_Restores verifies that the restore function
+// returned by OverrideClipboardWriter properly restores the original writer.
+func TestOverrideClipboardWriter_Restores(t *testing.T) {
+	orig := clipboardWriter
+	restore := OverrideClipboardWriter(func(string) error { return nil })
+	if fmt.Sprintf("%p", clipboardWriter) == fmt.Sprintf("%p", orig) {
+		t.Error("clipboardWriter should be replaced after OverrideClipboardWriter")
+	}
+	restore()
+	if fmt.Sprintf("%p", clipboardWriter) != fmt.Sprintf("%p", orig) {
+		t.Error("clipboardWriter should be restored after calling restore()")
+	}
+}
+
+// TestWriteClipboardLinux_AllToolsMissing verifies that writeClipboardLinux
+// returns an error when no clipboard tool is available.
+func TestWriteClipboardLinux_AllToolsMissing(t *testing.T) {
+	// Save and clear PATH so no tool can be found.
+	origPath := os.Getenv("PATH")
+	t.Setenv("PATH", "")
+	defer os.Setenv("PATH", origPath)
+
+	err := writeClipboardLinux("test")
+	if err == nil {
+		t.Error("writeClipboardLinux should return an error when no tool is available")
+	}
+}
+
+// TestWriteOSC52_WritesToTTY verifies that writeOSC52 can write to /dev/tty
+// without error. Skipped when /dev/tty is not available (e.g. CI).
+func TestWriteOSC52_WritesToTTY(t *testing.T) {
+	if _, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0); err != nil {
+		t.Skip("/dev/tty not available, skipping OSC 52 test")
+	}
+	err := writeOSC52("test")
+	if err != nil {
+		t.Errorf("writeOSC52 returned unexpected error: %v", err)
+	}
+}
+
+// TestWriteTmuxBuffer_InTmux verifies that writeTmuxBuffer succeeds when
+// running inside a tmux session. Skipped when not in tmux.
+func TestWriteTmuxBuffer_InTmux(t *testing.T) {
+	if os.Getenv("TMUX") == "" {
+		t.Skip("not in tmux, skipping tmux buffer test")
+	}
+	err := writeTmuxBuffer("mdpop test content")
+	if err != nil {
+		t.Errorf("writeTmuxBuffer returned unexpected error: %v", err)
 	}
 }
 
 // TestWriteToClipboard_EmptyString verifies that WriteToClipboard handles
 // an empty string without error.
 func TestWriteToClipboard_EmptyString(t *testing.T) {
+	restore := OverrideClipboardWriter(func(string) error { return nil })
+	defer restore()
+
 	err := WriteToClipboard("")
 	if err != nil {
 		t.Errorf("WriteToClipboard(\"\") returned unexpected error: %v", err)
@@ -207,6 +268,9 @@ func TestWriteToClipboard_EmptyString(t *testing.T) {
 // TestWriteToClipboard_MultilineText verifies that WriteToClipboard handles
 // multi-line text without error.
 func TestWriteToClipboard_MultilineText(t *testing.T) {
+	restore := OverrideClipboardWriter(func(string) error { return nil })
+	defer restore()
+
 	text := "# Hello World\n\nThis is a test.\n\nLine 3\n"
 	err := WriteToClipboard(text)
 	if err != nil {

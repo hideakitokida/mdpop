@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/hideaki/mdpop/internal/cli"
+	"github.com/hideaki/mdpop/internal/platform"
 	"github.com/hideaki/mdpop/internal/render"
 )
 
@@ -755,6 +757,9 @@ func TestScrollNotReadyBeforeWindowSize(t *testing.T) {
 
 func TestUpdate_YKey_SetsCopyStatus(t *testing.T) {
 	// ModePreviewでyキーを押すとcopyStatusが"Copied!"になる
+	restore := platform.OverrideClipboardWriter(func(string) error { return nil })
+	defer restore()
+
 	tmpDir := t.TempDir()
 	testFile := filepath.Join(tmpDir, "test.txt")
 	content := "Hello, World!\nThis is the file content."
@@ -777,8 +782,35 @@ func TestUpdate_YKey_SetsCopyStatus(t *testing.T) {
 	}
 }
 
+func TestUpdate_YKey_CopyFailed(t *testing.T) {
+	// クリップボード書き込みが失敗した場合、copyStatusが"Copy failed"になる
+	restore := platform.OverrideClipboardWriter(func(string) error {
+		return fmt.Errorf("clipboard unavailable")
+	})
+	defer restore()
+
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "test.txt")
+	if err := os.WriteFile(testFile, []byte("content"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cfg := &cli.Config{FilePath: testFile}
+	m := newReadyModel(cfg, 80, 24)
+
+	msg := tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'y'}}
+	updated, _ := m.Update(msg)
+	model := updated.(Model)
+
+	if model.copyStatus != "Copy failed" {
+		t.Errorf("copyStatus = %q, want %q when clipboard fails", model.copyStatus, "Copy failed")
+	}
+}
+
 func TestUpdate_YKey_ReturnsClearCmd(t *testing.T) {
 	// yキー押下後にclearCopyStatusAfterコマンドが返る（nil でない）
+	restore := platform.OverrideClipboardWriter(func(string) error { return nil })
+	defer restore()
+
 	tmpDir := t.TempDir()
 	testFile := filepath.Join(tmpDir, "test.txt")
 	if err := os.WriteFile(testFile, []byte("content"), 0644); err != nil {
@@ -797,6 +829,9 @@ func TestUpdate_YKey_ReturnsClearCmd(t *testing.T) {
 
 func TestUpdate_ClearCopyStatusMsg_ClearsStatus(t *testing.T) {
 	// clearCopyStatusMsg 受信後に copyStatus が空文字列になる
+	restore := platform.OverrideClipboardWriter(func(string) error { return nil })
+	defer restore()
+
 	tmpDir := t.TempDir()
 	testFile := filepath.Join(tmpDir, "test.txt")
 	if err := os.WriteFile(testFile, []byte("content"), 0644); err != nil {

@@ -279,9 +279,11 @@ func (m Model) updatePreview(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, tea.Quit
 			case "y":
 				// ファイル全体の生テキストをクリップボードにコピーする。
-				// エラーは無視する（ツール未インストール時のサイレント失敗）。
-				_ = platform.WriteToClipboard(m.content)
-				m.copyStatus = "Copied!"
+				if err := platform.WriteToClipboard(m.content); err != nil {
+					m.copyStatus = "Copy failed"
+				} else {
+					m.copyStatus = "Copied!"
+				}
 				return m, clearCopyStatusAfter(2 * time.Second)
 			}
 		}

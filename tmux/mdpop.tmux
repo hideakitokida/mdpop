@@ -38,8 +38,12 @@ if command -v pbcopy >/dev/null 2>&1; then
     # macOS: pbcopy を使用
     tmux bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
     tmux bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
-else
-    # Linux: xclip を使用
+elif command -v wl-copy >/dev/null 2>&1; then
+    # Linux (Wayland): wl-copy を使用
+    tmux bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "wl-copy"
+    tmux bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "wl-copy"
+elif command -v xclip >/dev/null 2>&1; then
+    # Linux (X11): xclip を使用
     tmux bind -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
     tmux bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
 fi

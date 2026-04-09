@@ -5,6 +5,8 @@ package platform
 
 import (
 	"context"
+	"encoding/base64"
+	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
@@ -19,6 +21,18 @@ const clipboardTimeout = 1 * time.Second
 // It is a package-level variable so tests can substitute a mock implementation
 // without requiring an actual clipboard tool on the test machine.
 var clipboardReader = getClipboardContent
+
+// clipboardWriter is the function used to write content to the clipboard.
+// Package-level variable so tests can substitute a mock implementation.
+var clipboardWriter = writeToClipboardImpl
+
+// OverrideClipboardWriter replaces the clipboard write function and returns
+// a restore function. Intended for use in tests from other packages.
+func OverrideClipboardWriter(fn func(string) error) func() {
+	orig := clipboardWriter
+	clipboardWriter = fn
+	return func() { clipboardWriter = orig }
+}
 
 // GetClipboardFilePath reads the system clipboard and returns the content if
 // it represents a valid path to an existing regular file. Returns an empty
@@ -117,20 +131,43 @@ func runCommand(name string, args ...string) (string, error) {
 	return string(out), nil
 }
 
-// WriteToClipboard writes text to the system clipboard using the appropriate
-// platform command. Returns nil on success, or if no clipboard tool is
-// available (silent failure — clipboard tools are optional). This function
-// never propagates tool-missing errors to the caller.
+// WriteToClipboard writes text to the system clipboard. It tries platform-
+// native tools first (pbcopy, xclip, etc.), then OSC 52 escape sequences
+// (works through SSH/tmux), then the tmux paste buffer as a last resort.
+// Returns an error only when all methods fail.
 func WriteToClipboard(text string) error {
+	return clipboardWriter(text)
+}
+
+// writeToClipboardImpl is the default clipboard write implementation.
+func writeToClipboardImpl(text string) error {
+	// 1. Try platform-native clipboard tools.
+	var nativeErr error
 	switch runtime.GOOS {
 	case "darwin":
-		return writeClipboardDarwin(text)
+		nativeErr = writeClipboardDarwin(text)
 	case "linux":
-		return writeClipboardLinux(text)
+		nativeErr = writeClipboardLinux(text)
 	default:
-		// Unsupported platform — silently skip.
+		nativeErr = fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+	}
+	if nativeErr == nil {
 		return nil
 	}
+
+	// 2. Try OSC 52 escape sequence (works through SSH/tmux).
+	osc52Err := writeOSC52(text)
+
+	// 3. Also set tmux paste buffer if in tmux (for prefix+] paste).
+	if os.Getenv("TMUX") != "" {
+		_ = writeTmuxBuffer(text) // best effort
+	}
+
+	if osc52Err == nil {
+		return nil
+	}
+
+	return fmt.Errorf("all clipboard methods failed (native: %v, osc52: %v)", nativeErr, osc52Err)
 }
 
 // writeClipboardDarwin writes text to the macOS clipboard using pbcopy.
@@ -139,8 +176,7 @@ func writeClipboardDarwin(text string) error {
 }
 
 // writeClipboardLinux tries Wayland (wl-copy), then X11 (xclip, xsel) in
-// order, returning nil on first success. If none are installed, returns nil
-// (silent failure).
+// order, returning nil on first success. Returns an error when all tools fail.
 func writeClipboardLinux(text string) error {
 	// Try wl-copy (Wayland) first.
 	if err := writeCommand(text, "wl-copy"); err == nil {
@@ -154,8 +190,7 @@ func writeClipboardLinux(text string) error {
 	if err := writeCommand(text, "xsel", "--clipboard", "--input"); err == nil {
 		return nil
 	}
-	// No clipboard tool available — silent failure.
-	return nil
+	return fmt.Errorf("no native clipboard tool available (tried wl-copy, xclip, xsel)")
 }
 
 // writeCommand pipes text to the stdin of the named external command.
@@ -170,6 +205,55 @@ func writeCommand(text string, name string, args ...string) error {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Stdin = strings.NewReader(text)
+	return cmd.Run()
+}
+
+// writeOSC52 writes text to the clipboard using the OSC 52 terminal escape
+// sequence. This works through SSH connections and modern terminal emulators.
+//
+// When running inside tmux, writes to the tmux client's actual terminal
+// (#{client_tty}) instead of /dev/tty. This is necessary because tmux popups
+// do not forward OSC 52 sequences from the popup pty to the outer terminal.
+func writeOSC52(text string) error {
+	encoded := base64.StdEncoding.EncodeToString([]byte(text))
+	seq := "\033]52;c;" + encoded + "\a"
+
+	// When inside tmux, bypass the popup pty by writing directly to the
+	// tmux client's terminal device.
+	if os.Getenv("TMUX") != "" {
+		out, err := exec.Command("tmux", "display-message", "-p", "#{client_tty}").Output()
+		if err == nil {
+			clientTTY := strings.TrimSpace(string(out))
+			if clientTTY != "" {
+				if tty, err := os.OpenFile(clientTTY, os.O_WRONLY, 0); err == nil {
+					defer tty.Close()
+					_, writeErr := tty.WriteString(seq)
+					return writeErr
+				}
+			}
+		}
+	}
+
+	// Fallback: write to /dev/tty (works outside tmux).
+	tty, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0)
+	if err != nil {
+		return fmt.Errorf("cannot open /dev/tty: %w", err)
+	}
+	defer tty.Close()
+	_, err = tty.WriteString(seq)
+	return err
+}
+
+// writeTmuxBuffer writes text to the tmux paste buffer using load-buffer.
+// This always works inside tmux regardless of DISPLAY/WAYLAND_DISPLAY.
+// When tmux's set-clipboard option is on, tmux also propagates the buffer
+// to the system clipboard via OSC 52.
+func writeTmuxBuffer(text string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), clipboardTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, "tmux", "load-buffer", "-")
 	cmd.Stdin = strings.NewReader(text)
 	return cmd.Run()
 }
