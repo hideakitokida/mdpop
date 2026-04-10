@@ -17,10 +17,11 @@ var (
 
 // Config holds the parsed CLI arguments.
 type Config struct {
-	FilePath    string
-	ShowHelp    bool
-	ShowVersion bool
-	PopupMode   bool // true when "popup" subcommand or --popup flag is used
+	FilePath       string
+	ShowHelp       bool
+	ShowVersion    bool
+	PopupMode      bool   // true when "popup" subcommand or --popup flag is used
+	SelectFileDest string // --select-file: run selector and write chosen path to this file
 }
 
 // Parse parses command-line arguments and returns a Config.
@@ -42,6 +43,7 @@ func Parse(args []string) (*Config, error) {
 	fs.BoolVar(&cfg.ShowHelp, "help", false, "Show help message")
 	fs.BoolVar(&cfg.ShowVersion, "version", false, "Show version information")
 	fs.BoolVar(&cfg.PopupMode, "popup", false, "Launch preview in tmux popup overlay")
+	fs.StringVar(&cfg.SelectFileDest, "select-file", "", "Run file selector and write chosen path to this file")
 
 	// Register short flags.
 	fs.BoolVar(&cfg.ShowHelp, "h", false, "Show help message")

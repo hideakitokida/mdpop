@@ -94,17 +94,23 @@ func TestParseTmuxVersion(t *testing.T) {
 func TestDefaultPopupOptions(t *testing.T) {
 	opts := DefaultPopupOptions()
 
-	if opts.Width != "80%" {
-		t.Errorf("DefaultPopupOptions().Width = %q, want %q", opts.Width, "80%")
+	if opts.Width != "90%" {
+		t.Errorf("DefaultPopupOptions().Width = %q, want %q", opts.Width, "90%")
 	}
-	if opts.Height != "80%" {
-		t.Errorf("DefaultPopupOptions().Height = %q, want %q", opts.Height, "80%")
+	if opts.Height != "90%" {
+		t.Errorf("DefaultPopupOptions().Height = %q, want %q", opts.Height, "90%")
 	}
 	if opts.X != "C" {
 		t.Errorf("DefaultPopupOptions().X = %q, want %q", opts.X, "C")
 	}
 	if opts.Y != "C" {
 		t.Errorf("DefaultPopupOptions().Y = %q, want %q", opts.Y, "C")
+	}
+	if opts.Border != "rounded" {
+		t.Errorf("DefaultPopupOptions().Border = %q, want %q", opts.Border, "rounded")
+	}
+	if opts.BorderStyle != "fg=#87d7ff" {
+		t.Errorf("DefaultPopupOptions().BorderStyle = %q, want %q", opts.BorderStyle, "fg=#87d7ff")
 	}
 }
 
@@ -257,8 +263,9 @@ func TestOpenPopup_CommandConstruction(t *testing.T) {
 		X:      "C",
 		Y:      "C",
 	}
+	env := &TmuxEnv{InTmux: true, Major: 3, Minor: 2}
 
-	err := OpenPopup(opts, "mdpop README.md")
+	err := OpenPopup(opts, "mdpop README.md", env)
 	if err != nil {
 		t.Fatalf("OpenPopup() unexpected error: %v", err)
 	}
@@ -269,6 +276,7 @@ func TestOpenPopup_CommandConstruction(t *testing.T) {
 		"-h": false,
 		"-x": false,
 		"-y": false,
+		"-d": false,
 		"-E": false,
 	}
 	for _, arg := range capturedArgs {
@@ -307,12 +315,76 @@ func TestOpenPopup_PassesCommand(t *testing.T) {
 	defer func() { execCommand = origExec }()
 
 	opts := DefaultPopupOptions()
-	err := OpenPopup(opts, "mdpop README.md")
+	env := &TmuxEnv{InTmux: true, Major: 3, Minor: 3}
+	err := OpenPopup(opts, "mdpop README.md", env)
 	if err != nil {
 		t.Fatalf("OpenPopup() unexpected error: %v", err)
 	}
 
 	if lastArg != "mdpop README.md" {
 		t.Errorf("OpenPopup() last arg = %q, want %q", lastArg, "mdpop README.md")
+	}
+}
+
+func TestOpenPopup_TitleAndStyleWithTmux33(t *testing.T) {
+	var capturedArgs []string
+
+	origExec := execCommand
+	execCommand = func(name string, args ...string) *exec.Cmd {
+		capturedArgs = append([]string{name}, args...)
+		return exec.Command("true")
+	}
+	defer func() { execCommand = origExec }()
+
+	opts := DefaultPopupOptions()
+	opts.Title = " mdpop: README.md "
+	env := &TmuxEnv{InTmux: true, Major: 3, Minor: 3}
+
+	err := OpenPopup(opts, "mdpop README.md", env)
+	if err != nil {
+		t.Fatalf("OpenPopup() unexpected error: %v", err)
+	}
+
+	foundS := false
+	foundT := false
+	for i, arg := range capturedArgs {
+		if arg == "-S" && i+1 < len(capturedArgs) && capturedArgs[i+1] == "fg=#87d7ff" {
+			foundS = true
+		}
+		if arg == "-T" && i+1 < len(capturedArgs) && capturedArgs[i+1] == " mdpop: README.md " {
+			foundT = true
+		}
+	}
+	if !foundS {
+		t.Errorf("OpenPopup() with tmux 3.3 should pass -S flag, args: %v", capturedArgs)
+	}
+	if !foundT {
+		t.Errorf("OpenPopup() with tmux 3.3 should pass -T flag, args: %v", capturedArgs)
+	}
+}
+
+func TestOpenPopup_NoTitleWithOldTmux(t *testing.T) {
+	var capturedArgs []string
+
+	origExec := execCommand
+	execCommand = func(name string, args ...string) *exec.Cmd {
+		capturedArgs = append([]string{name}, args...)
+		return exec.Command("true")
+	}
+	defer func() { execCommand = origExec }()
+
+	opts := DefaultPopupOptions()
+	opts.Title = " mdpop: README.md "
+	env := &TmuxEnv{InTmux: true, Major: 3, Minor: 2}
+
+	err := OpenPopup(opts, "mdpop README.md", env)
+	if err != nil {
+		t.Fatalf("OpenPopup() unexpected error: %v", err)
+	}
+
+	for _, arg := range capturedArgs {
+		if arg == "-S" || arg == "-T" {
+			t.Errorf("OpenPopup() with tmux 3.2 should NOT pass %q flag", arg)
+		}
 	}
 }

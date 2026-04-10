@@ -23,6 +23,8 @@ const (
 	ModeSelector AppMode = iota
 	// ModePreview はファイルプレビュー画面を表す。
 	ModePreview
+	// ModeDiff はGit diff横並び表示画面を表す。
+	ModeDiff
 )
 
 // Model is the Bubbletea application model.
@@ -44,8 +46,14 @@ type Model struct {
 	// ファイル選択用フィールド (ModeSelector)
 	selector ui.SelectorModel
 
-	// コピーフィードバック (ModePreview)
+	// コピーフィードバック (ModePreview/ModeDiff)
 	copyStatus string // "Copied!" または "" — フッターに一時表示するメッセージ
+
+	// Git diff (ModeDiff)
+	diffContent    string // side-by-side レンダリング済み
+	diffLines      []render.DiffLine
+	diffAvailable  bool // git diff が利用可能
+	previewYOffset int  // プレビューに戻るときの復元用
 
 	// 共通フィールド
 	width    int
@@ -110,6 +118,11 @@ func NewModel(cfg *cli.Config) Model {
 		m.codeRenderer = render.NewCodeRenderer(80)
 		// 初期レンダリング（幅確定前のプレースホルダーとして）
 		m.rendered = m.renderContent()
+	}
+
+	// Git diff の可否を事前チェック
+	if m.err == nil && platform.IsGitTracked(m.filePath) && platform.GitFileChanged(m.filePath) {
+		m.diffAvailable = true
 	}
 
 	return m
@@ -216,12 +229,14 @@ func (m Model) Init() tea.Cmd {
 
 // Update handles messages and updates the model.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	// ModeSelector の場合はセレクターに委譲
-	if m.mode == ModeSelector {
+	switch m.mode {
+	case ModeSelector:
 		return m.updateSelector(msg)
+	case ModeDiff:
+		return m.updateDiff(msg)
+	default:
+		return m.updatePreview(msg)
 	}
-	// ModePreview の場合はプレビューを更新
-	return m.updatePreview(msg)
 }
 
 // updateSelector はModeSelector時のUpdate処理を行う。
@@ -285,6 +300,11 @@ func (m Model) updatePreview(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.copyStatus = "Copied!"
 				}
 				return m, clearCopyStatusAfter(2 * time.Second)
+			case "d":
+				// Git diff モードに切り替え
+				if m.diffAvailable {
+					return m.switchToDiff()
+				}
 			}
 		}
 
@@ -358,6 +378,113 @@ func (m Model) updatePreview(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 		}
+
+	}
+
+	return m, nil
+}
+
+// switchToDiff はプレビューモードからDiffモードに切り替える。
+func (m Model) switchToDiff() (tea.Model, tea.Cmd) {
+	if m.diffContent == "" {
+		diffOutput, err := platform.GitDiffUnified(m.filePath)
+		if err != nil || diffOutput == "" {
+			m.diffAvailable = false
+			return m, nil
+		}
+		rawLines := render.ParseUnifiedDiff(diffOutput)
+		m.diffLines = render.AlignDiffLines(rawLines)
+		m.diffContent = render.RenderSideBySide(m.diffLines, m.width)
+	}
+	m.previewYOffset = m.viewport.YOffset
+	m.mode = ModeDiff
+	m.viewport.SetContent(m.diffContent)
+	m.viewport.GotoTop()
+	return m, nil
+}
+
+// updateDiff はModeDiff時のUpdate処理を行う。
+func (m Model) updateDiff(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case clearCopyStatusMsg:
+		m.copyStatus = ""
+		return m, nil
+
+	case tea.KeyMsg:
+		switch msg.Type {
+		case tea.KeyEsc:
+			// プレビューに戻る
+			m.mode = ModePreview
+			m.viewport.SetContent(m.rendered)
+			m.viewport.YOffset = m.previewYOffset
+			return m, nil
+		case tea.KeyCtrlC:
+			m.quitting = true
+			return m, tea.Quit
+		case tea.KeyRunes:
+			switch string(msg.Runes) {
+			case "d", "q":
+				m.mode = ModePreview
+				m.viewport.SetContent(m.rendered)
+				m.viewport.YOffset = m.previewYOffset
+				return m, nil
+			case "y":
+				if err := platform.WriteToClipboard(m.content); err != nil {
+					m.copyStatus = "Copy failed"
+				} else {
+					m.copyStatus = "Copied!"
+				}
+				return m, clearCopyStatusAfter(2 * time.Second)
+			}
+		}
+
+		// スクロールキー（プレビューと同じ）
+		if m.ready {
+			switch msg.Type {
+			case tea.KeyUp:
+				m.viewport.LineUp(1)
+			case tea.KeyDown:
+				m.viewport.LineDown(1)
+			case tea.KeyPgUp:
+				m.viewport.HalfViewUp()
+			case tea.KeyPgDown:
+				m.viewport.HalfViewDown()
+			case tea.KeyHome:
+				m.viewport.GotoTop()
+			case tea.KeyEnd:
+				m.viewport.GotoBottom()
+			case tea.KeyCtrlU:
+				m.viewport.HalfViewUp()
+			case tea.KeyCtrlD:
+				m.viewport.HalfViewDown()
+			case tea.KeyRunes:
+				switch string(msg.Runes) {
+				case "k":
+					m.viewport.LineUp(1)
+				case "j":
+					m.viewport.LineDown(1)
+				case "g":
+					m.viewport.GotoTop()
+				case "G":
+					m.viewport.GotoBottom()
+				}
+			}
+		}
+
+	case tea.WindowSizeMsg:
+		m.width = msg.Width
+		m.height = msg.Height
+		viewportHeight := msg.Height - headerHeight - footerHeight
+		if viewportHeight < 0 {
+			viewportHeight = 0
+		}
+		m.viewport.Width = msg.Width
+		m.viewport.Height = viewportHeight
+		// Diff を新しい幅で再レンダリング
+		if len(m.diffLines) > 0 {
+			m.diffContent = render.RenderSideBySide(m.diffLines, msg.Width)
+			m.viewport.SetContent(m.diffContent)
+		}
 	}
 
 	return m, nil
@@ -374,8 +501,7 @@ func (m Model) View() string {
 		return m.selector.View()
 	}
 
-	// ModePreview の処理
-	// WindowSizeMsgがまだ届いていない場合はローディング表示
+	// ModePreview / ModeDiff の処理
 	if !m.ready {
 		return "Loading..."
 	}
@@ -397,12 +523,15 @@ func (m Model) View() string {
 	if m.filePath != "" {
 		headerText += "  " + m.filePath
 	}
-	if m.renderErr != nil {
+	if m.mode == ModeDiff {
+		headerText += "  [DIFF]"
+	}
+	if m.renderErr != nil && m.mode != ModeDiff {
 		headerText += "  [render error: " + m.renderErr.Error() + "]"
 	}
 	header := headerStyle.Render(headerText)
 
-	// Content (エラー時はエラーメッセージ)
+	// Error content
 	if m.err != nil {
 		errContent := fmt.Sprintf("  Error: %v\n\n  Press q to quit.", m.err)
 		errStyle := lipgloss.NewStyle().Height(m.viewport.Height)
@@ -410,28 +539,41 @@ func (m Model) View() string {
 		return header + "\n" + errStyle.Render(errContent) + "\n" + footer
 	}
 
-	// スクロール位置情報を計算
-	totalLines := countLines(m.rendered)
+	// スクロール位置情報
+	var currentContent string
+	if m.mode == ModeDiff {
+		currentContent = m.diffContent
+	} else {
+		currentContent = m.rendered
+	}
+	totalLines := countLines(currentContent)
 	percent := m.viewport.ScrollPercent()
 	currentLine := m.viewport.YOffset + m.viewport.Height
 	if currentLine > totalLines {
 		currentLine = totalLines
 	}
 
-	// フッターに位置情報を追加
+	// フッター
 	scrollInfo := fmt.Sprintf("  %d%%  (%d/%d行)", int(percent*100), currentLine, totalLines)
-	footerText := "q/esc: quit  ↑↓jk: scroll  PgUp/PgDn Ctrl+u/d: page  g/G: top/end  y: copy" + scrollInfo
-	// copyStatus が設定されている場合は優先表示する（約2秒間）
+	var footerText string
+	if m.mode == ModeDiff {
+		footerText = "d/esc: back  ↑↓jk: scroll  y: copy" + scrollInfo
+	} else {
+		diffHint := ""
+		if m.diffAvailable {
+			diffHint = "  d: diff"
+		}
+		footerText = "q/esc: quit  ↑↓jk: scroll  g/G: top/end  y: copy" + diffHint + scrollInfo
+	}
 	if m.copyStatus != "" {
 		footerText = m.copyStatus
 	}
 	footer := footerStyle.Render(footerText)
 
-	// スクロールバーをviewportの右端に配置
+	// スクロールバー
 	scrollBar := renderScrollBar(m.viewport.Height, percent)
 	scrollBarStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("#555555"))
 
-	// viewportコンテンツとスクロールバーを横に並べる
 	content := lipgloss.JoinHorizontal(
 		lipgloss.Top,
 		m.viewport.View(),

@@ -18,20 +18,25 @@ type TmuxEnv struct {
 
 // PopupOptions configures the tmux display-popup invocation.
 type PopupOptions struct {
-	Width  string // e.g. "80%"
-	Height string // e.g. "80%"
-	X      string // X position, "C" = center
-	Y      string // Y position, "C" = center
+	Width       string // e.g. "90%"
+	Height      string // e.g. "90%"
+	X           string // X position, "C" = center
+	Y           string // Y position, "C" = center
+	Border      string // border style: "rounded", "heavy", "double", "single", ""
+	BorderStyle string // tmux style for border, e.g. "fg=#87d7ff" (tmux 3.3+)
+	Title       string // title displayed in the border (tmux 3.3+)
 }
 
-// DefaultPopupOptions returns options that open a popup at 80% of terminal
-// size, centered on the screen.
+// DefaultPopupOptions returns options that open a popup at 90% of terminal
+// size, centered on the screen, with rounded borders.
 func DefaultPopupOptions() PopupOptions {
 	return PopupOptions{
-		Width:  "80%",
-		Height: "80%",
-		X:      "C",
-		Y:      "C",
+		Width:       "90%",
+		Height:      "90%",
+		X:           "C",
+		Y:           "C",
+		Border:      "rounded",
+		BorderStyle: "fg=#87d7ff",
 	}
 }
 
@@ -103,16 +108,30 @@ func CheckPopupSupport(env *TmuxEnv) error {
 
 // OpenPopup launches a tmux display-popup that runs the given shell command.
 // The popup is sized and positioned according to opts.
-func OpenPopup(opts PopupOptions, command string) error {
+// env is used to determine which options the installed tmux version supports.
+func OpenPopup(opts PopupOptions, command string, env *TmuxEnv) error {
 	args := []string{
 		"display-popup",
 		"-w", opts.Width,
 		"-h", opts.Height,
 		"-x", opts.X,
 		"-y", opts.Y,
-		"-E", // exit popup when the command exits
-		command,
+		"-d", "#{pane_current_path}",
 	}
+	if opts.Border != "" {
+		args = append(args, "-b", opts.Border)
+	}
+	// -S (border style) and -T (title) require tmux >= 3.3.
+	supportsStyle := env.Major > 3 || (env.Major == 3 && env.Minor >= 3) || env.Major == 999
+	if supportsStyle {
+		if opts.BorderStyle != "" {
+			args = append(args, "-S", opts.BorderStyle)
+		}
+		if opts.Title != "" {
+			args = append(args, "-T", opts.Title)
+		}
+	}
+	args = append(args, "-E", command)
 
 	cmd := execCommand("tmux", args...)
 	cmd.Stdin = os.Stdin
