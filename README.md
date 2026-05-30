@@ -24,26 +24,26 @@ Claude Codeなどのターミナル上での作業を妨げることなく、フ
 
 ### GitHub Releases からダウンロード（推奨）
 
-[GitHub Releases](https://github.com/hideaki/mdpop/releases) からお使いの OS/アーキテクチャに合ったバイナリをダウンロードしてください。
+[GitHub Releases](https://github.com/hideakitokida/mdpop/releases) からお使いの OS/アーキテクチャに合ったバイナリをダウンロードしてください。
 
 ```bash
 # macOS (Apple Silicon)
-curl -L https://github.com/hideaki/mdpop/releases/latest/download/mdpop_darwin_arm64.tar.gz | tar xz
+curl -L https://github.com/hideakitokida/mdpop/releases/latest/download/mdpop_darwin_arm64.tar.gz | tar xz
 sudo mv mdpop /usr/local/bin/
 
 # macOS (Intel)
-curl -L https://github.com/hideaki/mdpop/releases/latest/download/mdpop_darwin_amd64.tar.gz | tar xz
+curl -L https://github.com/hideakitokida/mdpop/releases/latest/download/mdpop_darwin_amd64.tar.gz | tar xz
 sudo mv mdpop /usr/local/bin/
 
 # Linux (x86_64)
-curl -L https://github.com/hideaki/mdpop/releases/latest/download/mdpop_linux_amd64.tar.gz | tar xz
+curl -L https://github.com/hideakitokida/mdpop/releases/latest/download/mdpop_linux_amd64.tar.gz | tar xz
 sudo mv mdpop /usr/local/bin/
 ```
 
 ### go install
 
 ```bash
-go install github.com/hideaki/mdpop/cmd/mdpop@latest
+go install github.com/hideakitokida/mdpop/cmd/mdpop@latest
 ```
 
 ## Usage
@@ -132,7 +132,7 @@ OSC 52 エスケープシーケンスに対応しているため、SSH経由で�
 1. `.tmux.conf` に以下を追加します:
 
    ```tmux
-   set -g @plugin 'user/mdpop'
+   set -g @plugin 'hideakitokida/mdpop'
    set -g @mdpop-key 'm'   # 省略可能。デフォルトは 'm'
    run '~/.tmux/plugins/tpm/tpm'
    ```
@@ -152,7 +152,7 @@ OSC 52 エスケープシーケンスに対応しているため、SSH経由で�
 `@mdpop-key` オプションを変更することでキーを自由にカスタマイズできます:
 
 ```tmux
-set -g @plugin 'user/mdpop'
+set -g @plugin 'hideakitokida/mdpop'
 set -g @mdpop-key 'p'   # prefix + p に変更
 run '~/.tmux/plugins/tpm/tpm'
 ```
@@ -205,14 +205,20 @@ bind-key p run-shell "mdpop popup"   # prefix + p に変更
 ## Build from Source
 
 ```bash
-git clone https://github.com/hideaki/mdpop.git
+git clone https://github.com/hideakitokida/mdpop.git
 cd mdpop
 
-# 依存関係のインストール
+# 依存関係のダウンロード
 go mod download
 
-# ビルド
+# 方法A: カレントディレクトリにビルド（すぐ試したい場合）
 make build
+./mdpop README.md
+
+# 方法B: コマンドとしてインストール（$GOPATH/bin に配置）
+make install
+# ※ $PATH に ~/go/bin が含まれていない場合は追加が必要:
+#   export PATH="$HOME/go/bin:$PATH"
 
 # テスト実行
 make test

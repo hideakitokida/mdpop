@@ -2,7 +2,7 @@
 # Usage: make help
 
 BINARY_NAME   := mdpop
-MODULE_PATH   := github.com/hideaki/mdpop
+MODULE_PATH   := github.com/hideakitokida/mdpop
 BUILD_DIR     := ./dist
 CMD_DIR       := ./cmd/mdpop
 VERSION       := dev

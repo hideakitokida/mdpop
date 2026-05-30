@@ -1,4 +1,4 @@
-module github.com/hideaki/mdpop
+module github.com/hideakitokida/mdpop
 
 go 1.26.1
 

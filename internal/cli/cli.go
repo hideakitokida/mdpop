@@ -10,9 +10,9 @@ import (
 // version, commit, and date are set via ldflags at build time by GoReleaser.
 // The variables must be package-level (not inside a function) for ldflags injection to work.
 var (
-	version = "dev"     // overridden by -X github.com/hideaki/mdpop/internal/cli.version
-	commit  = "none"    // overridden by -X github.com/hideaki/mdpop/internal/cli.commit
-	date    = "unknown" // overridden by -X github.com/hideaki/mdpop/internal/cli.date
+	version = "dev"     // overridden by -X github.com/hideakitokida/mdpop/internal/cli.version
+	commit  = "none"    // overridden by -X github.com/hideakitokida/mdpop/internal/cli.commit
+	date    = "unknown" // overridden by -X github.com/hideakitokida/mdpop/internal/cli.date
 )
 
 // Config holds the parsed CLI arguments.

@@ -24,9 +24,9 @@ builds:
       - arm64
     ldflags:
       - -s -w
-      - -X github.com/hideaki/mdpop/internal/cli.version={{.Version}}
-      - -X github.com/hideaki/mdpop/internal/cli.commit={{.Commit}}
-      - -X github.com/hideaki/mdpop/internal/cli.date={{.Date}}
+      - -X github.com/hideakitokida/mdpop/internal/cli.version={{.Version}}
+      - -X github.com/hideakitokida/mdpop/internal/cli.commit={{.Commit}}
+      - -X github.com/hideakitokida/mdpop/internal/cli.date={{.Date}}
 
 archives:
   - id: default
@@ -34,14 +34,13 @@ archives:
     format: tar.gz
     files:
       - README.md
-      - LICENSE
 
 checksum:
   name_template: "checksums.txt"
 
 release:
   github:
-    owner: hideaki
+    owner: hideakitokida
     name: mdpop
   draft: false
   prerelease: auto

@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hideaki/mdpop/internal/app"
-	"github.com/hideaki/mdpop/internal/cli"
-	"github.com/hideaki/mdpop/internal/platform"
-	"github.com/hideaki/mdpop/internal/ui"
+	"github.com/hideakitokida/mdpop/internal/app"
+	"github.com/hideakitokida/mdpop/internal/cli"
+	"github.com/hideakitokida/mdpop/internal/platform"
+	"github.com/hideakitokida/mdpop/internal/ui"
 )
 
 func main() {

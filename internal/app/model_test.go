@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hideaki/mdpop/internal/cli"
-	"github.com/hideaki/mdpop/internal/platform"
-	"github.com/hideaki/mdpop/internal/render"
+	"github.com/hideakitokida/mdpop/internal/cli"
+	"github.com/hideakitokida/mdpop/internal/platform"
+	"github.com/hideakitokida/mdpop/internal/render"
 )
 
 // newReadyModel はテスト用にWindowSizeMsgを送った後の状態のModelを作成する。
@@ -326,8 +326,9 @@ func TestView_ContainsFilePath(t *testing.T) {
 	m := newReadyModel(cfg, 80, 24)
 
 	view := m.View()
-	if !strings.Contains(view, testFile) {
-		t.Errorf("view should contain file path %q", testFile)
+	// Header may truncate long paths with "...", so check for the filename.
+	if !strings.Contains(view, filepath.Base(testFile)) {
+		t.Errorf("view should contain file name %q", filepath.Base(testFile))
 	}
 }
 

@@ -9,10 +9,10 @@ import (
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hideaki/mdpop/internal/cli"
-	"github.com/hideaki/mdpop/internal/platform"
-	"github.com/hideaki/mdpop/internal/render"
-	"github.com/hideaki/mdpop/internal/ui"
+	"github.com/hideakitokida/mdpop/internal/cli"
+	"github.com/hideakitokida/mdpop/internal/platform"
+	"github.com/hideakitokida/mdpop/internal/render"
+	"github.com/hideakitokida/mdpop/internal/ui"
 )
 
 // AppMode はアプリケーションの表示モードを表す。
@@ -521,7 +521,13 @@ func (m Model) View() string {
 	// Header
 	headerText := "mdpop"
 	if m.filePath != "" {
-		headerText += "  " + m.filePath
+		pathDisplay := m.filePath
+		// "mdpop  " (7) + padding (2) = 9 chars overhead; preserve filename with "..."
+		maxPathLen := m.width - 9
+		if maxPathLen > 0 && len(pathDisplay) > maxPathLen && maxPathLen > 3 {
+			pathDisplay = "..." + pathDisplay[len(pathDisplay)-(maxPathLen-3):]
+		}
+		headerText += "  " + pathDisplay
 	}
 	if m.mode == ModeDiff {
 		headerText += "  [DIFF]"

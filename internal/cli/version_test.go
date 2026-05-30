@@ -10,7 +10,7 @@ import (
 // in non-release (dev) builds.
 func TestVersionVariables_Defaults(t *testing.T) {
 	// These defaults must match the values in cli.go so that ldflags can
-	// override them: -X github.com/hideaki/mdpop/internal/cli.version=...
+	// override them: -X github.com/hideakitokida/mdpop/internal/cli.version=...
 	if version != "dev" {
 		t.Errorf("default version = %q, want %q", version, "dev")
 	}
